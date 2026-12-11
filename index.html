@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code Workshop — Power Features for Research</title>
+<title>Claude Code for HIRN / IIDP: working with an agent in the repo</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,85 +273,92 @@ body {
   <div class="topbar-seg-3"></div>
 </div>
 
+
 <div class="page">
 
   <!-- Hero -->
-  <div class="hero-label">Claude Code Workshop · University of Canberra · 2026</div>
+  <div class="hero-label">Claude Code · HIRN / IIDP · City of Hope · 2026</div>
   <h1 class="hero-title">
-    <span class="light">Power</span> <span class="accent">Features</span><br>
-    <span class="light">for Research</span>
+    <span class="light">Working with</span> <span class="accent">an agent</span><br>
+    <span class="light">in the repo</span>
   </h1>
   <p class="hero-sub">
-    A hands-on workshop on Claude Code for ecologists and genomicists.
-    Slides, exercises, and everything you need to get started.
+    How I use Claude Code: a one-hour talk with live demos for the HIRN / IIDP developers.
+    Slides, and a guide to getting onto the HIRN Foundry resource.
   </p>
 
   <div class="rule"></div>
 
   <!-- CTA -->
   <div class="cta-section">
-    <a class="cta-link" href="slides/workshop.html">
-      <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
-      Workshop Slides
-    </a>
-    <div class="cta-sub">Navigate with arrow keys, space, or scroll</div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+      <a class="cta-link" href="slides/hirn.html">
+        <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
+        Slides
+      </a>
+      <a class="cta-link" href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+        Foundry setup guide
+      </a>
+    </div>
+    <div class="cta-sub">Slides: navigate with arrow keys, space, or scroll</div>
   </div>
 
-  <!-- Pre-workshop Checklist -->
-  <div class="section-label">Pre-Workshop Setup</div>
+  <!-- Get set up -->
+  <div class="section-label">Get set up</div>
   <div class="checklist">
     <div class="check-item">
       <div class="check-box"></div>
       <div>
-        <div class="check-main">Install Node.js v18+</div>
-        <div class="check-code">nodejs.org &rarr; LTS download</div>
+        <div class="check-main">Ask Julie for access to the HIRN Foundry resource</div>
+        <div class="check-code">Entra ID sign-in, or an API key</div>
       </div>
     </div>
     <div class="check-item">
       <div class="check-box"></div>
       <div>
-        <div class="check-main">Install Claude Code (CLI or Desktop app)</div>
-        <div class="check-code">npm install -g @anthropic-ai/claude-code &nbsp;or&nbsp; claude.ai/download</div>
+        <div class="check-main">Install Claude Code</div>
+        <div class="check-code">npm install -g @anthropic-ai/claude-code</div>
       </div>
     </div>
     <div class="check-item">
       <div class="check-box"></div>
       <div>
-        <div class="check-main">Sign in or set an API key</div>
-        <div class="check-code">claude login (Pro/Max) &nbsp;or&nbsp; export ANTHROPIC_API_KEY=sk-ant-...</div>
+        <div class="check-main">Point it at Foundry</div>
+        <div class="check-code">five settings, listed in the setup guide</div>
       </div>
     </div>
     <div class="check-item">
       <div class="check-box"></div>
       <div>
         <div class="check-main">Verify it works</div>
-        <div class="check-code">CLI: claude --version &nbsp;&middot;&nbsp; Desktop: open app &rarr; point at a folder</div>
+        <div class="check-code">claude &rarr; /status &rarr; Microsoft Foundry</div>
       </div>
     </div>
   </div>
 
-  <!-- Exercises -->
-  <div class="section-label">Exercises</div>
+  <!-- The talk -->
+  <div class="section-label">The talk in three steps</div>
   <div class="checklist">
     <div class="check-item">
       <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">1</div>
       <div>
-        <div class="check-main">Excel &rarr; Plain English Queries</div>
-        <div class="check-code">~15 min &middot; prompts on last slide</div>
+        <div class="check-main">Before: decide what to build</div>
+        <div class="check-code">plan mode &middot; grill-me &middot; a written spec &middot; demo 1</div>
       </div>
     </div>
     <div class="check-item">
       <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">2</div>
       <div>
-        <div class="check-main">R targets Pipeline</div>
-        <div class="check-code">~20 min &middot; GSE291397 (Anolis, limma-voom)</div>
+        <div class="check-main">During: control what changes</div>
+        <div class="check-code">clean tree &middot; small commits &middot; a worktree per agent &middot; demo 2</div>
       </div>
     </div>
     <div class="check-item">
       <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">3</div>
       <div>
-        <div class="check-main">NCI Gadi &mdash; HPC Job Submission (Hardip)</div>
-        <div class="check-code">~20 min &middot; SSH keys + nf-core/rnaseq test</div>
+        <div class="check-main">After: verify what lands</div>
+        <div class="check-code">review the diff &middot; tests &middot; CI &middot; pull request</div>
       </div>
     </div>
   </div>
@@ -359,32 +366,49 @@ body {
   <!-- Resources -->
   <div class="section-label">Resources</div>
   <div class="resources">
-    <a class="resource-link" href="https://docs.anthropic.com/en/docs/claude-code">
+    <a class="resource-link" href="https://code.claude.com/docs">
       <span class="resource-dot"></span>
       Claude Code documentation
+    </a>
+    <a class="resource-link" href="https://code.claude.com/docs/en/microsoft-foundry">
+      <span class="resource-dot"></span>
+      Claude Code on Microsoft Foundry
+    </a>
+    <a class="resource-link" href="https://github.com/mattpocock/skills">
+      <span class="resource-dot"></span>
+      Matt Pocock's skills (grill-me)
+    </a>
+    <a class="resource-link" href="https://worktrunk.dev">
+      <span class="resource-dot"></span>
+      Worktrunk
     </a>
     <a class="resource-link" href="https://github.com/modelcontextprotocol/servers">
       <span class="resource-dot"></span>
       MCP server ecosystem
     </a>
-    <a class="resource-link" href="https://github.com/pachterlab/edgePython">
-      <span class="resource-dot"></span>
-      edgePython MCP
-    </a>
-    <a class="resource-link" href="https://github.com/K-Dense-AI/claude-scientific-skills">
-      <span class="resource-dot"></span>
-      Claude scientific skills
-    </a>
     <a class="resource-link" href="https://github.com/drejom/claude-workshop">
       <span class="resource-dot"></span>
-      This workshop repo on GitHub
+      This repo on GitHub
+    </a>
+  </div>
+
+  <!-- Earlier workshop -->
+  <div class="section-label">Earlier workshop</div>
+  <div class="resources">
+    <a class="resource-link" href="slides/workshop.html">
+      <span class="resource-dot"></span>
+      University of Canberra: Power Features for Research (slides)
+    </a>
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/tree/uc-canberra">
+      <span class="resource-dot"></span>
+      The Canberra site as it was (uc-canberra branch)
     </a>
   </div>
 
 </div>
 
 <div class="footer">
-  <div class="footer-text">Denis O'Meally &middot; University of Canberra &middot; 2026</div>
+  <div class="footer-text">Denis O'Meally &middot; HIRN / IIDP &middot; 2026</div>
 </div>
 
 </body>
