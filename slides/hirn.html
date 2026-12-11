@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Working with an agent in the repo: Claude Code for HIRN / IIDP</title>
+
+<!-- Fonts: Space Grotesk (display/body) + Space Mono (code/labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES — SWISS MODERN THEME
+   Modify these to change the whole look.
+   =========================================== */
+:root {
+  /* Core palette */
+  --ink:          #0f0f0f;
+  --paper:        #f2f0ec;
+  --paper-warm:   #ede9e1;
+  --red:          #e63c2f;
+  --red-light:    rgba(230, 60, 47, 0.08);
+  --muted:        #777;
+  --rule:         rgba(15,15,15,0.15);
+  --rule-strong:  rgba(15,15,15,0.85);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono:    'Space Mono', monospace;
+
+  /* Scale — all responsive via clamp() */
+  --size-hero:    clamp(2.2rem, 7vw, 5.5rem);
+  --size-h2:      clamp(1.4rem, 3.5vw, 2.8rem);
+  --size-h3:      clamp(1rem, 2vw, 1.5rem);
+  --size-body:    clamp(1.44rem, 2.2vw, 1.9rem);
+  --size-small:   clamp(1.1rem,  1.5vw, 1.36rem);
+  --size-mono:    clamp(1.0rem,  1.4vw, 1.24rem);
+
+  /* Spacing */
+  --pad:          clamp(1.5rem, 4vw, 3.5rem);
+  --gap:          clamp(0.8rem, 2vh, 1.75rem);
+  --gap-sm:       clamp(0.4rem, 1vh, 0.85rem);
+
+  /* Animation */
+  --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
+  --dur:          0.55s;
+}
+
+/* ===========================================
+   RESET & BASE
+   =========================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-display);
+  background: var(--paper);
+  color: var(--ink);
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===========================================
+   SLIDE CONTAINER
+   CRITICAL: Every slide = exact viewport height, no scroll.
+   =========================================== */
+.slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--paper);
+  padding: var(--pad);
+}
+
+/* Alternating tints for rhythm */
+.slide.alt { background: var(--paper-warm); }
+.slide.dark {
+  background: var(--ink);
+  color: var(--paper);
+  --rule: rgba(242,240,236,0.15);
+  --rule-strong: rgba(242,240,236,0.8);
+  --muted: #999;
+}
+.slide.dark .topline { border-color: rgba(242,240,236,0.25); }
+
+/* ===========================================
+   TOPBAR ACCENT STRIP — Fixed, always visible
+   =========================================== */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  display: flex;
+  z-index: 100;
+  pointer-events: none;
+}
+.topbar-seg {
+  height: 100%;
+  transition: flex 0.6s var(--ease-out);
+}
+.topbar-seg.filled { background: var(--ink); }
+.topbar-seg.accent { background: var(--red); }
+.topbar-seg.empty  { background: var(--rule); flex: 1; }
+
+/* ===========================================
+   PROGRESS COUNTER — top right
+   =========================================== */
+#progress-counter {
+  position: fixed;
+  top: clamp(0.5rem, 1.5vh, 1rem);
+  right: var(--pad);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  z-index: 100;
+  pointer-events: none;
+  letter-spacing: 0.05em;
+}
+
+/* ===========================================
+   NAV DOTS — right edge
+   =========================================== */
+#nav-dots {
+  position: fixed;
+  right: calc(var(--pad) / 2);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 100;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  opacity: 0.3;
+  cursor: pointer;
+  transition: opacity 0.3s, transform 0.3s, background 0.3s;
+}
+.dot.active {
+  opacity: 1;
+  transform: scale(1.5);
+  background: var(--red);
+}
+.dot:hover { opacity: 0.7; }
+
+/* ===========================================
+   KEYBOARD HINT — bottom right
+   =========================================== */
+#keyboard-hint {
+  position: fixed;
+  bottom: clamp(0.75rem, 2vh, 1.25rem);
+  right: var(--pad);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  z-index: 100;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ===========================================
+   SHARED LAYOUT HELPERS
+   =========================================== */
+.topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--rule-strong);
+  padding-bottom: var(--gap-sm);
+  margin-bottom: var(--gap);
+  flex-shrink: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.label.red { color: var(--red); }
+
+.slide-num {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+}
+
+.bottomline {
+  margin-top: auto;
+  padding-top: var(--gap-sm);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex-shrink: 0;
+}
+
+/* Red bullet for footer */
+.dot-red {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* ===========================================
+   REVEAL ANIMATIONS
+   Triggered by .visible class via IntersectionObserver
+   =========================================== */
+.r { /* generic reveal */
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-left {
+  opacity: 0;
+  transform: translateX(-18px);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-right {
+  opacity: 0;
+  transform: translateX(18px);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-scale {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+
+/* When slide is visible, animate children */
+.slide.visible .r,
+.slide.visible .r-left,
+.slide.visible .r-right,
+.slide.visible .r-scale {
+  opacity: 1;
+  transform: none;
+}
+.slide.visible .r-line { transform: scaleX(1); }
+
+/* Stagger delays for sequential entrance */
+.d1 { transition-delay: 0.05s !important; }
+.d2 { transition-delay: 0.15s !important; }
+.d3 { transition-delay: 0.25s !important; }
+.d4 { transition-delay: 0.35s !important; }
+.d5 { transition-delay: 0.45s !important; }
+.d6 { transition-delay: 0.55s !important; }
+.d7 { transition-delay: 0.65s !important; }
+.d8 { transition-delay: 0.75s !important; }
+.d9 { transition-delay: 0.85s !important; }
+.d10{ transition-delay: 0.95s !important; }
+.d11{ transition-delay: 1.05s !important; }
+.d12{ transition-delay: 1.15s !important; }
+
+/* ===========================================
+   SLIDE 1 — TITLE
+   =========================================== */
+.slide-title {
+  justify-content: space-between;
+  background: var(--ink);
+  color: var(--paper);
+  --rule: rgba(242,240,236,0.15);
+  --rule-strong: rgba(242,240,236,0.7);
+  --muted: #888;
+}
+
+.title-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-text {
+  font-size: var(--size-hero);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+.hero-text .red-word { color: var(--red); }
+.hero-text .light { font-weight: 300; }
+
+.title-byline {
+  margin-top: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex-wrap: wrap;
+}
+.byline-item {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.08em;
+  color: #888;
+}
+.byline-sep { color: var(--red); }
+
+/* Title decoration bar */
+.title-bar {
+  height: 3px;
+  background: var(--red);
+  width: 100%;
+}
+
+/* ===========================================
+   SLIDE 2 — WHERE CLAUDE CODE FITS
+   =========================================== */
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+  flex: 1;
+  align-content: center;
+}
+
+.scope-card {
+  border: 1px solid var(--rule);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  background: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.scope-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--red);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.slide.visible .scope-card::before { transform: scaleY(1); }
+.scope-card:nth-child(1)::before { transition-delay: 0.3s; }
+.scope-card:nth-child(2)::before { transition-delay: 0.4s; }
+.scope-card:nth-child(3)::before { transition-delay: 0.5s; }
+.scope-card:nth-child(4)::before { transition-delay: 0.6s; }
+.scope-card:nth-child(5)::before { transition-delay: 0.7s; }
+.scope-card:nth-child(6)::before { transition-delay: 0.8s; }
+
+.scope-icon { font-size: clamp(1.1rem, 2vw, 1.6rem); }
+
+.scope-title {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.scope-desc {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ===========================================
+   SLIDE 3 — WHY THIS AUDIENCE
+   =========================================== */
+.pain-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  flex: 1;
+  align-content: center;
+}
+
+.pain-col h3 {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  margin-bottom: var(--gap-sm);
+  padding-bottom: var(--gap-sm);
+  border-bottom: 1px solid var(--rule);
+}
+.pain-col h3.before-head { color: var(--muted); }
+.pain-col h3.after-head  { color: var(--red); }
+
+.pain-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.3rem, 0.8vh, 0.6rem);
+}
+
+.pain-list li {
+  font-size: var(--size-body);
+  line-height: 1.4;
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+}
+
+.pain-list li::before {
+  content: attr(data-mark);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  flex-shrink: 0;
+  width: 1.5em;
+  color: var(--muted);
+}
+
+.pain-list.after li::before { color: var(--red); }
+
+/* ===========================================
+   FEATURE SLIDES (4 & 5) — Power Features
+   =========================================== */
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(0.4rem, 1.2vh, 0.9rem);
+  flex: 1;
+}
+
+.feat-card {
+  border: 1px solid var(--rule);
+  padding: clamp(0.65rem, 1.5vw, 1.1rem);
+  display: grid;
+  grid-template-columns: clamp(2rem, 3.5vw, 3rem) 1fr;
+  gap: clamp(0.5rem, 1vw, 0.85rem);
+  align-items: start;
+  background: white;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.slide.dark .feat-card {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.feat-card:hover { border-color: var(--red); }
+
+/* Animated corner on visible */
+.feat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 0 18px 18px;
+  border-color: transparent transparent var(--red) transparent;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.slide.visible .feat-card::after { opacity: 1; }
+
+/* Feature icon container */
+.feat-icon {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+  color: var(--red);
+}
+.feat-icon svg {
+  width: clamp(20px, 2.5vw, 28px);
+  height: clamp(20px, 2.5vw, 28px);
+  stroke: var(--red);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rainbow gradient text for ultrathink */
+.rainbow-text {
+  background: linear-gradient(90deg, #e63c2f, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+  line-height: 1;
+}
+
+.feat-content {}
+
+.feat-name {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: clamp(2px, 0.4vh, 4px);
+  line-height: 1.2;
+}
+
+.feat-one-liner {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.feat-tag {
+  display: inline-block;
+  margin-top: clamp(3px, 0.5vh, 6px);
+  font-family: var(--font-mono);
+  font-size: calc(var(--size-mono) * 0.9);
+  background: var(--red-light);
+  color: var(--red);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.slide.dark .feat-tag {
+  background: rgba(230,60,47,0.2);
+}
+
+/* ===========================================
+   SLIDE 6 — EXERCISE DEMO ARC
+   =========================================== */
+.arc-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.arc-step {
+  display: grid;
+  grid-template-columns: clamp(2rem, 4vw, 3.5rem) 1fr;
+  gap: var(--gap);
+  align-items: stretch;
+  position: relative;
+}
+
+.arc-step:not(:last-child) .arc-line-wrap::after {
+  content: '';
+  position: absolute;
+  top: clamp(18px, 3vh, 26px);
+  left: calc(clamp(2rem, 4vw, 3.5rem) / 2 - 1px);
+  width: 2px;
+  height: calc(100% - clamp(18px, 3vh, 26px) + var(--gap));
+  background: var(--rule);
+}
+
+.arc-num-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.arc-circle {
+  width: clamp(24px, 3.5vw, 36px);
+  height: clamp(24px, 3.5vw, 36px);
+  border-radius: 50%;
+  border: 2px solid var(--rule-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 700;
+  background: var(--paper);
+  flex-shrink: 0;
+  z-index: 1;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.arc-step.highlight .arc-circle {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+
+.arc-body {
+  padding-bottom: var(--gap);
+}
+
+.arc-title {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: clamp(3px, 0.5vh, 6px);
+}
+
+.arc-desc {
+  font-size: var(--size-body);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.arc-tag {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--red);
+  letter-spacing: 0.05em;
+}
+
+/* ===========================================
+   SLIDE 7 — CHECKLIST
+   =========================================== */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.2vh, 1rem);
+  flex: 1;
+  justify-content: center;
+}
+
+.check-item {
+  display: grid;
+  grid-template-columns: clamp(1.5rem, 2.5vw, 2rem) 1fr;
+  gap: var(--gap);
+  align-items: center;
+  padding: clamp(0.6rem, 1.5vh, 1rem);
+  border: 1px solid var(--rule);
+  background: white;
+}
+
+.check-box {
+  width: clamp(18px, 2.2vw, 26px);
+  height: clamp(18px, 2.2vw, 26px);
+  border: 2px solid var(--rule-strong);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  flex-shrink: 0;
+  color: var(--red);
+  font-weight: 700;
+  background: var(--red-light);
+}
+
+.check-text {}
+.check-main { font-size: var(--size-body); font-weight: 500; }
+.check-code {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ===========================================
+   SLIDE 8 — QUESTIONS / OPEN FLOOR
+   =========================================== */
+.questions-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.q-big {
+  font-size: clamp(3rem, 11vw, 9rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: var(--red);
+}
+
+.q-sub {
+  font-size: var(--size-h3);
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 36ch;
+  line-height: 1.45;
+}
+
+.q-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-sm);
+}
+
+.q-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--muted);
+}
+
+.q-link-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* ===========================================
+   EXERCISE PROMPTS SLIDE (s11)
+   =========================================== */
+.prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.6rem, 1.5vw, 1.2rem);
+  flex: 1;
+  align-content: start;
+  margin-top: var(--gap);
+}
+
+.exercise-group {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.3rem, 0.8vh, 0.6rem);
+}
+
+.ex-heading {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.85vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+  padding-bottom: clamp(0.2rem, 0.5vh, 0.4rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.prompt-block {
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 6px;
+  padding: clamp(0.5rem, 1vw, 0.8rem);
+  padding-right: clamp(2rem, 3vw, 2.5rem);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out), box-shadow 0.15s;
+}
+
+.prompt-block:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.prompt-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.75vw, 0.65rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  margin-bottom: clamp(0.15rem, 0.3vh, 0.25rem);
+}
+
+.prompt-text {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: rgba(242,240,236,0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.copy-btn {
+  position: absolute;
+  top: clamp(0.35rem, 0.6vw, 0.5rem);
+  right: clamp(0.35rem, 0.6vw, 0.5rem);
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(242,240,236,0.4);
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.copy-btn:hover { color: var(--red); }
+
+.copy-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy-btn .icon-check { display: none; }
+.copy-btn.copied .icon-clipboard { display: none; }
+.copy-btn.copied .icon-check { display: block; }
+.copy-btn.copied { color: #22c55e; }
+
+.slide.alt .prompt-block {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ===========================================
+   RESPONSIVE BREAKPOINTS
+   =========================================== */
+@media (max-height: 700px) {
+  :root {
+    --pad: clamp(1rem, 3vw, 2rem);
+    --gap: clamp(0.5rem, 1.5vh, 1rem);
+    --gap-sm: clamp(0.3rem, 0.8vh, 0.5rem);
+    --size-hero: clamp(1.75rem, 5.5vw, 3.5rem);
+  }
+}
+
+@media (max-height: 600px) {
+  :root {
+    --pad: clamp(0.75rem, 2.5vw, 1.5rem);
+    --gap: clamp(0.4rem, 1vh, 0.75rem);
+    --size-hero: clamp(1.5rem, 5vw, 2.5rem);
+    --size-h2: clamp(1rem, 2.5vw, 1.75rem);
+  }
+  #nav-dots, #keyboard-hint { display: none; }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --pad: clamp(0.5rem, 2vw, 1rem);
+    --gap: clamp(0.3rem, 0.8vh, 0.6rem);
+    --size-body: clamp(0.6rem, 0.9vw, 0.75rem);
+  }
+}
+
+@media (max-width: 768px) {
+  .scope-grid { grid-template-columns: repeat(2, 1fr); }
+  .pain-split { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; grid-template-rows: repeat(6, 1fr); }
+  .prompt-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 500px) {
+  .scope-grid { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; }
+}
+
+/* ===========================================
+   REDUCED MOTION
+   =========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ===========================================
+   HIRN DECK ADDITIONS
+   Components added for slides/hirn.html on top of
+   the shared workshop theme above.
+   =========================================== */
+.h2 {
+  font-size: var(--size-h2);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: var(--gap);
+  flex-shrink: 0;
+}
+.h2 .red { color: var(--red); }
+
+.slide code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+}
+
+/* Two-column body */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 3vw, 3rem);
+  flex: 1;
+  align-content: center;
+  align-items: center;
+  min-height: 0;
+}
+.cols.wide-right { grid-template-columns: 5fr 6fr; }
+
+/* Numbered points: principles, steps, guardrails */
+.pts {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.pts li {
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  align-items: baseline;
+}
+.pts li::before {
+  content: attr(data-n);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 700;
+  color: var(--red);
+}
+.pt-main {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.pt-sub {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.4;
+  margin-top: 3px;
+}
+
+/* Example-prompt chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  margin-bottom: var(--gap);
+  flex-shrink: 0;
+}
+.chip {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  border: 1px solid var(--rule);
+  background: white;
+  padding: 0.3em 0.75em;
+}
+
+/* Principles slide: three stages */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  flex: 1;
+  align-content: center;
+  min-height: 0;
+}
+.stage {
+  border-top: 3px solid var(--red);
+  padding-top: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.stage-when {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.stage-verb {
+  font-size: clamp(1.8rem, 4.2vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Code block */
+.code-block {
+  background: var(--ink);
+  color: rgba(242,240,236,0.92);
+  font-family: var(--font-mono);
+  font-size: clamp(0.78rem, 1.05vw, 1.05rem);
+  line-height: 1.6;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+  border-left: 3px solid var(--red);
+  border-radius: 0 6px 6px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.code-block .c { color: #8d8d8d; }
+.code-block .hl { color: #ff8a7f; }
+.code-block .todo {
+  background: var(--red);
+  color: white;
+  padding: 0 0.35em;
+}
+.code-caption {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  margin-top: var(--gap-sm);
+  line-height: 1.4;
+}
+
+/* Numbered cards reuse .feat-card; the icon slot holds a number */
+.feat-num {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 700;
+  color: var(--red);
+  padding-top: 0.25em;
+}
+.feature-grid.two-rows { grid-template-rows: repeat(2, 1fr); }
+
+/* Demo interstitials: full-bleed dark, one big line, a prompt to paste */
+.slide.demo { justify-content: center; }
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+.demo-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: var(--gap);
+}
+.demo-big {
+  font-size: clamp(2.4rem, 6.5vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  margin-bottom: clamp(1rem, 3vh, 2.25rem);
+}
+.demo-big .red { color: var(--red); }
+.demo-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.demo-points li {
+  font-size: var(--size-body);
+  line-height: 1.3;
+  padding-left: 1.1em;
+  position: relative;
+}
+.demo-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.demo-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.slide.dark .prompt-block {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.prompt-block.big {
+  padding: clamp(0.8rem, 1.5vw, 1.25rem);
+  padding-right: 2.75rem;
+}
+.prompt-block.big .prompt-label {
+  font-size: clamp(0.7rem, 0.9vw, 0.85rem);
+  margin-bottom: 0.5em;
+}
+.prompt-block.big .prompt-text {
+  font-size: clamp(0.82rem, 1.15vw, 1.1rem);
+  line-height: 1.55;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+/* Screenshot slide */
+.shot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shot img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 8px;
+}
+
+/* Links on the closing slide */
+.q-link a { color: inherit; text-decoration: none; }
+.q-link a:hover { color: var(--red); }
+
+@media (max-width: 768px) {
+  .cols, .cols.wide-right, .stage-grid, .demo-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     FIXED UI CHROME
+     ===================================================== -->
+<div class="topbar" id="topbar" aria-hidden="true">
+  <div class="topbar-seg filled" id="topbar-filled" style="flex:0"></div>
+  <div class="topbar-seg accent" id="topbar-accent" style="flex:0.08"></div>
+  <div class="topbar-seg empty"  id="topbar-empty"  style="flex:1"></div>
+</div>
+<div id="progress-counter" aria-live="polite">01 / 12</div>
+<nav id="nav-dots" aria-label="Slide navigation"></nav>
+<div id="keyboard-hint" aria-hidden="true">← → Space</div>
+
+
+<!-- =====================================================
+     SLIDE 1 — TITLE
+     ===================================================== -->
+<section class="slide slide-title" id="s1" aria-label="Title slide">
+  <div class="topline r d1">
+    <div class="label">Claude Code &nbsp;·&nbsp; HIRN / IIDP &nbsp;·&nbsp; City of Hope &nbsp;·&nbsp; December 2026</div>
+  </div>
+
+  <div class="title-main">
+    <div class="hero-text r d2">
+      <span class="light">Working with</span><br>
+      <span class="red-word">an agent</span><br>
+      <span class="light">in the repo</span>
+    </div>
+    <div class="title-byline r d3">
+      <span class="byline-item">Denis O'Meally</span>
+      <span class="byline-sep">·</span>
+      <span class="byline-item">How I use Claude Code</span>
+      <span class="byline-sep">·</span>
+      <span class="byline-item">Talk with live demos</span>
+    </div>
+  </div>
+
+  <div class="title-bar r-line d4"></div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 2 — AN AGENT IN YOUR REPO
+     ===================================================== -->
+<section class="slide" id="s2" aria-label="An agent in your repo">
+  <div class="topline">
+    <div class="label r d1">Why and how I work</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Not a chat window.<br>
+    <span class="red">An agent working in your repo.</span>
+  </h2>
+
+  <div class="pain-split">
+    <div class="pain-col">
+      <h3 class="before-head r d3">Chat window</h3>
+      <ul class="pain-list r d4">
+        <li data-mark="→">You paste code in and copy code out</li>
+        <li data-mark="→">It sees only what you paste</li>
+        <li data-mark="→">You run it and report the error back</li>
+      </ul>
+    </div>
+    <div class="pain-col">
+      <h3 class="after-head r d5">Claude Code</h3>
+      <ul class="pain-list after r d6">
+        <li data-mark="✓">Reads the repo, the schema and the git history</li>
+        <li data-mark="✓">Runs the commands: tests, linters, migrations, git</li>
+        <li data-mark="✓">Edits the files and shows you the diff</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="chips r d7">
+    <span class="chip">add an HbA1c filter to the donor API</span>
+    <span class="chip">write the migration and its rollback</span>
+    <span class="chip">why is this query slow?</span>
+    <span class="chip">explain this stored procedure</span>
+  </div>
+
+  <div class="bottomline r d8">
+    <div class="dot-red"></div>
+    <div class="label">My job moves from typing to deciding and reviewing</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 3 — PRINCIPLES
+     ===================================================== -->
+<section class="slide dark" id="s3" aria-label="What matters when you code with an agent">
+  <div class="topline">
+    <div class="label red r d1">What matters when you code with an agent</div>
+  </div>
+
+  <div class="stage-grid">
+    <div class="stage r d2">
+      <div>
+        <div class="stage-when">Before</div>
+        <div class="stage-verb">Decide</div>
+      </div>
+      <ul class="pts">
+        <li data-n="1">
+          <div>
+            <div class="pt-main">Plan before code</div>
+            <div class="pt-sub">Agree on the change before any file is touched</div>
+          </div>
+        </li>
+        <li data-n="2">
+          <div>
+            <div class="pt-main">Use the library</div>
+            <div class="pt-sub">Have it read the real docs, not recall them</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="stage r d4">
+      <div>
+        <div class="stage-when">During</div>
+        <div class="stage-verb">Control</div>
+      </div>
+      <ul class="pts">
+        <li data-n="3">
+          <div>
+            <div class="pt-main">Git is the control layer</div>
+            <div class="pt-sub">Clean tree to start, small commits as save points</div>
+          </div>
+        </li>
+        <li data-n="4">
+          <div>
+            <div class="pt-main">One agent, one worktree</div>
+            <div class="pt-sub">Parallel work never shares a checkout</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="stage r d6">
+      <div>
+        <div class="stage-when">After</div>
+        <div class="stage-verb">Verify</div>
+      </div>
+      <ul class="pts">
+        <li data-n="5">
+          <div>
+            <div class="pt-main">Review the diff, not the transcript</div>
+            <div class="pt-sub">The diff is what ships</div>
+          </div>
+        </li>
+        <li data-n="6">
+          <div>
+            <div class="pt-main">Tests, CI and the PR are the gate</div>
+            <div class="pt-sub">The same bar as a colleague's code</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottomline r d8">
+    <div class="dot-red"></div>
+    <div class="label">Write the rules down in CLAUDE.md so they hold in every session</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 4 — BEFORE: DECIDE WHAT TO BUILD
+     ===================================================== -->
+<section class="slide alt" id="s4" aria-label="Before: decide what to build">
+  <div class="topline">
+    <div class="label r d1">Before &nbsp;·&nbsp; Decide what to build</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Agree on the change<br>
+    <span class="red">before any file is touched.</span>
+  </h2>
+
+  <div class="cols">
+    <ul class="pts">
+      <li class="r d3" data-n="1">
+        <div>
+          <div class="pt-main">Plan mode</div>
+          <div class="pt-sub">Claude reads the code and proposes. Nothing is edited. <code>Shift+Tab</code></div>
+        </div>
+      </li>
+      <li class="r d4" data-n="2">
+        <div>
+          <div class="pt-main">Grill</div>
+          <div class="pt-sub">It questions you, one decision at a time, until the plan has no gaps. <code>/grill-me</code></div>
+        </div>
+      </li>
+      <li class="r d5" data-n="3">
+        <div>
+          <div class="pt-main">Spec</div>
+          <div class="pt-sub">The answers, written to a file. The next session works from the file, not the chat.</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="r d6">
+      <div class="code-block"><span class="c"># CLAUDE.md</span>
+<span class="hl">## Libraries</span>
+- Use a maintained library before
+  writing custom code.
+- Read its real docs or source for the
+  installed version first. Do not work
+  from memory.
+- New dependency: say why in the PR.</div>
+      <div class="code-caption">The rule lives in the repo, so every session starts with it</div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">grill-me is one of Matt Pocock's skills: github.com/mattpocock/skills</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 5 — DEMO 1: PLAN, THEN GRILL
+     ===================================================== -->
+<section class="slide dark demo" id="s5" aria-label="Demo 1: plan, then grill">
+  <div class="demo-grid">
+    <div>
+      <div class="demo-kicker r d1">Demo 1 &nbsp;·&nbsp; 10 min</div>
+      <div class="demo-big r d2">Plan,<br>then <span class="red">grill.</span></div>
+      <ul class="demo-points r d3">
+        <li>One small change: CSV export for a table in the PanKbase Workbench</li>
+        <li>It reads the endpoint first, then asks one decision at a time</li>
+        <li>A library over hand-rolled CSV, checked against the real docs</li>
+        <li>It ends in a spec, not code</li>
+      </ul>
+    </div>
+
+    <div class="demo-side r d4">
+      <div class="prompt-block big" data-prompt="/grill-me I want to add a CSV export to the Workbench source-fields table (GET /dashboard/sources/{source}/fields). Don't write code yet. Read how the endpoint and FieldRow are defined, and read the real docs for any library you propose instead of hand-rolling CSV. Grill me one decision at a time, then write the outcome up as a spec.">
+        <div class="prompt-label">Shift+Tab into plan mode, then paste &middot; click to copy</div>
+        <div class="prompt-text">/grill-me I want to add a CSV export to the Workbench source-fields table (GET /dashboard/sources/{source}/fields). Don't write code yet. Read how the endpoint and FieldRow are defined, and read the real docs for any library you propose instead of hand-rolling CSV. Grill me one decision at a time, then write the outcome up as a spec.</div>
+        <button class="copy-btn" aria-label="Copy prompt">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 6 — GIT IS THE CONTROL LAYER
+     ===================================================== -->
+<section class="slide" id="s6" aria-label="Git is the control layer">
+  <div class="topline">
+    <div class="label r d1">During and after &nbsp;·&nbsp; Git is the control layer</div>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feat-card r d2">
+      <div class="feat-num">1</div>
+      <div class="feat-content">
+        <div class="feat-name">A clean tree is the checkpoint</div>
+        <div class="feat-one-liner">Start each task clean. Everything after that is the agent's work.</div>
+        <div class="feat-tag">git status</div>
+      </div>
+    </div>
+    <div class="feat-card r d3">
+      <div class="feat-num">2</div>
+      <div class="feat-content">
+        <div class="feat-name">Small commits are save points</div>
+        <div class="feat-one-liner">One step, one commit. A wrong turn costs one reset.</div>
+        <div class="feat-tag">git commit · git reset</div>
+      </div>
+    </div>
+    <div class="feat-card r d4">
+      <div class="feat-num">3</div>
+      <div class="feat-content">
+        <div class="feat-name">Review the diff, not the transcript</div>
+        <div class="feat-one-liner">The chat is not what ships. The diff is.</div>
+        <div class="feat-tag">git diff main...</div>
+      </div>
+    </div>
+    <div class="feat-card r d5">
+      <div class="feat-num">4</div>
+      <div class="feat-content">
+        <div class="feat-name">A branch or worktree per agent</div>
+        <div class="feat-one-liner">Parallel agents never share a checkout.</div>
+        <div class="feat-tag">git worktree · wt</div>
+      </div>
+    </div>
+    <div class="feat-card r d6">
+      <div class="feat-num">5</div>
+      <div class="feat-content">
+        <div class="feat-name">Log and blame are context</div>
+        <div class="feat-one-liner">Claude reads the history to learn why the code is the way it is.</div>
+        <div class="feat-tag">git log · git blame</div>
+      </div>
+    </div>
+    <div class="feat-card r d7">
+      <div class="feat-num">6</div>
+      <div class="feat-content">
+        <div class="feat-name">PRs and CI are the gate</div>
+        <div class="feat-one-liner">Nothing merges on the agent's say-so.</div>
+        <div class="feat-tag">gh pr create</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d8">
+    <div class="dot-red"></div>
+    <div class="label">spec → GitHub issues → gh → branch → PR → CI → review</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 7 — DEMO 2: WORKTRUNK
+     ===================================================== -->
+<section class="slide dark demo" id="s7" aria-label="Demo 2: two agents, two worktrees">
+  <div class="demo-grid">
+    <div>
+      <div class="demo-kicker r d1">Demo 2 &nbsp;·&nbsp; 10 min &nbsp;·&nbsp; Worktrunk</div>
+      <div class="demo-big r d2">Two agents,<br><span class="red">two worktrees.</span></div>
+      <ul class="demo-points r d3">
+        <li>Two changes that touch different files</li>
+        <li>Each agent gets its own branch and directory</li>
+        <li><code>wt list</code> shows both; each diff is reviewed on its own</li>
+        <li>Landing is still a PR through CI</li>
+      </ul>
+    </div>
+
+    <div class="demo-side r d4">
+      <div class="prompt-block big" data-prompt="wt switch --create csv-export -x claude -- 'Add a CSV export to GET /dashboard/sources/{source}/fields. Use the stdlib csv module with StreamingResponse. Write the tests first.'">
+        <div class="prompt-label">Terminal 1</div>
+        <div class="prompt-text">wt switch --create csv-export -x claude -- 'Add a CSV export to GET /dashboard/sources/{source}/fields. Use the stdlib csv module with StreamingResponse. Write the tests first.'</div>
+        <button class="copy-btn" aria-label="Copy command">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+
+      <div class="prompt-block big" data-prompt="wt switch --create filter-model -x claude -- 'Replace the hand-rolled checks in DatasetFilter.parse with a Pydantic model. Keep the behaviour identical; the existing tests must pass.'">
+        <div class="prompt-label">Terminal 2</div>
+        <div class="prompt-text">wt switch --create filter-model -x claude -- 'Replace the hand-rolled checks in DatasetFilter.parse with a Pydantic model. Keep the behaviour identical; the existing tests must pass.'</div>
+        <button class="copy-btn" aria-label="Copy command">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+
+      <div class="prompt-block big" data-prompt="wt list">
+        <div class="prompt-label">Then</div>
+        <div class="prompt-text">wt list</div>
+        <button class="copy-btn" aria-label="Copy command">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 8 — MAKING IT A TEAM TOOL
+     ===================================================== -->
+<section class="slide alt" id="s8" aria-label="Making it a team tool">
+  <div class="topline">
+    <div class="label r d1">Making it a team tool</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    The team's rules live in the repo,<br>
+    <span class="red">not in each person's prompts.</span>
+  </h2>
+
+  <div class="feature-grid two-rows">
+    <div class="feat-card r d3">
+      <div class="feat-num">A</div>
+      <div class="feat-content">
+        <div class="feat-name">A shared CLAUDE.md</div>
+        <div class="feat-one-liner">Stack, style, the test command, what not to touch. Checked in and reviewed like code.</div>
+        <div class="feat-tag">./CLAUDE.md</div>
+      </div>
+    </div>
+    <div class="feat-card r d4">
+      <div class="feat-num">B</div>
+      <div class="feat-content">
+        <div class="feat-name">Hooks</div>
+        <div class="feat-one-liner">Format, lint and tests run after every edit. The agent sees the failure and fixes it.</div>
+        <div class="feat-tag">PostToolUse · pre-commit</div>
+      </div>
+    </div>
+    <div class="feat-card r d5">
+      <div class="feat-num">C</div>
+      <div class="feat-content">
+        <div class="feat-name">Browser checks</div>
+        <div class="feat-one-liner">For front-end changes, Claude drives a real browser and looks at the page it changed.</div>
+        <div class="feat-tag">Playwright MCP</div>
+      </div>
+    </div>
+    <div class="feat-card r d6">
+      <div class="feat-num">D</div>
+      <div class="feat-content">
+        <div class="feat-name">AI review on every PR</div>
+        <div class="feat-one-liner">A second agent reviews the PR before a person does. The person still decides.</div>
+        <div class="feat-tag">runs in CI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 9 — MCP AND GUARDRAILS
+     ===================================================== -->
+<section class="slide" id="s9" aria-label="MCP and guardrails">
+  <div class="topline">
+    <div class="label r d1">MCP servers and guardrails</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Let it explore the schema.<br>
+    <span class="red">Don't hand it the database.</span>
+  </h2>
+
+  <div class="cols">
+    <div class="r d3">
+      <div class="code-block"><span class="c"># PanKbase "iidp" MCP server, synthetic fixture</span>
+<span class="hl">describe_dataset</span>({ "dataset": "donors" })
+
+{ "dataset": "donors",
+  "description": "Synthetic IIDP donor fixture.",
+  "fields": [
+    { "name": "donor_id", "primary_key": true, … },
+    { "name": "hba1c", "unit": "%",
+      "code": "LOINC 4548-4", … } ] }</div>
+      <div class="code-caption">Output abridged. The table has 10 columns; the owner's policy exposes two.</div>
+    </div>
+
+    <ul class="pts">
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Decide which data can reach the model</div>
+          <div class="pt-sub">Schemas and synthetic fixtures by default. Donor-level rows only where policy says so.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">Read-only database credentials</div>
+          <div class="pt-sub">The agent's login can SELECT and nothing else.</div>
+        </div>
+      </li>
+      <li class="r d6" data-n="→">
+        <div>
+          <div class="pt-main">A person reviews every diff</div>
+          <div class="pt-sub">Small changes included.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">An MCP server gives Claude tools you define: list, describe, sample</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 10 — FOUNDRY CATALOG
+     ===================================================== -->
+<section class="slide dark" id="s10" aria-label="Models available in Microsoft Foundry">
+  <div class="topline">
+    <div class="label red r d1">Access &nbsp;·&nbsp; Microsoft Foundry in the HIRN Azure subscription</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Lots of models are available.
+    <span class="red">Claude Code uses three.</span>
+  </h2>
+
+  <div class="shot r-scale d3">
+    <img src="img/foundry-models.png" alt="Microsoft Foundry catalog showing featured models from Anthropic, OpenAI, Microsoft, xAI, DeepSeek and others">
+  </div>
+
+  <div class="bottomline r d4">
+    <div class="dot-red"></div>
+    <div class="label">Microsoft Foundry catalog &nbsp;·&nbsp; 11 December 2026</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 11 — GETTING ON
+     ===================================================== -->
+<section class="slide alt" id="s11" aria-label="Getting onto HIRN Foundry">
+  <div class="topline">
+    <div class="label r d1">Getting on &nbsp;·&nbsp; HIRN Foundry</div>
+  </div>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d2" data-n="1">
+        <div>
+          <div class="pt-main">Ask Julie for access</div>
+          <div class="pt-sub">She has set up a Foundry resource for the team. Sign in with Entra ID, or use a key.</div>
+        </div>
+      </li>
+      <li class="r d3" data-n="2">
+        <div>
+          <div class="pt-main">Install Claude Code</div>
+          <div class="pt-sub"><code>npm install -g @anthropic-ai/claude-code</code></div>
+        </div>
+      </li>
+      <li class="r d4" data-n="3">
+        <div>
+          <div class="pt-main">Set five variables</div>
+          <div class="pt-sub">In your shell profile or <code>~/.claude/settings.json</code></div>
+        </div>
+      </li>
+      <li class="r d5" data-n="4">
+        <div>
+          <div class="pt-main">Run <code>claude</code>, then <code>/status</code></div>
+          <div class="pt-sub">The provider line should read Microsoft Foundry.</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="r d6">
+      <div class="code-block">export CLAUDE_CODE_USE_FOUNDRY=1
+export ANTHROPIC_FOUNDRY_RESOURCE=<span class="todo">[TODO: resource name from Julie]</span>
+
+<span class="c"># hard problems and planning</span>
+export ANTHROPIC_DEFAULT_OPUS_MODEL=<span class="hl">'claude-opus-5-5'</span>
+<span class="c"># everyday work</span>
+export ANTHROPIC_DEFAULT_SONNET_MODEL=<span class="hl">'claude-sonnet-5-5'</span>
+<span class="c"># small background tasks</span>
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=<span class="hl">'claude-haiku-5-5'</span>
+
+az login   <span class="c"># Entra ID; or set ANTHROPIC_FOUNDRY_API_KEY</span></div>
+      <div class="code-caption">Each model variable is set to the deployment name in the resource</div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Billed to the HIRN subscription &nbsp;·&nbsp; Full steps: docs/hirn-foundry-setup.md</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     SLIDE 12 — QUESTIONS
+     ===================================================== -->
+<section class="slide dark" id="s12" aria-label="Questions">
+  <div class="topline">
+    <div class="label r d1">Open floor</div>
+  </div>
+
+  <div class="questions-center">
+    <div class="q-big r d2">Q&amp;A</div>
+    <div class="q-sub r d3">
+      Decide, control, verify. What would you try first in your own repo?
+    </div>
+    <div class="q-links r d4">
+      <div class="q-link">
+        <div class="q-link-dot"></div>
+        <span>Setup guide: <a href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">github.com/drejom/claude-workshop → docs/hirn-foundry-setup.md</a></span>
+      </div>
+      <div class="q-link">
+        <div class="q-link-dot"></div>
+        <span>Claude Code docs: <a href="https://code.claude.com/docs">code.claude.com/docs</a></span>
+      </div>
+      <div class="q-link">
+        <div class="q-link-dot"></div>
+        <span>grill-me and friends: <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></span>
+      </div>
+      <div class="q-link">
+        <div class="q-link-dot"></div>
+        <span>Worktrunk: <a href="https://worktrunk.dev">worktrunk.dev</a></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d5" style="border-color: rgba(242,240,236,0.15);">
+    <div class="dot-red"></div>
+    <div class="label">Denis O'Meally &nbsp;·&nbsp; HIRN / IIDP &nbsp;·&nbsp; December 2026</div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     JAVASCRIPT — PRESENTATION CONTROLLER
+     ===================================================== -->
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Handles: keyboard nav, touch/swipe, scroll snap,
+   progress bar, navigation dots, slide counter,
+   and intersection-observer-based reveal animations.
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.current = 0;
+    this.total = this.slides.length;
+    this.isScrolling = false;
+
+    this.counter = document.getElementById('progress-counter');
+    this.navDots = document.getElementById('nav-dots');
+    this.topbarFilled = document.getElementById('topbar-filled');
+    this.topbarAccent = document.getElementById('topbar-accent');
+    this.topbarEmpty  = document.getElementById('topbar-empty');
+
+    this.init();
+  }
+
+  init() {
+    this.buildDots();
+    this.bindKeyboard();
+    this.bindTouch();
+    this.bindScroll();
+    this.bindWheel();
+    this.observeSlides();
+    this.update(0);
+  }
+
+  /* Build nav dots — one per slide */
+  buildDots() {
+    this.slides.forEach((slide, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot';
+      dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      dot.addEventListener('click', () => this.goTo(i));
+      this.navDots.appendChild(dot);
+    });
+  }
+
+  /* Update counter, dots, and topbar progress */
+  update(index) {
+    this.current = Math.max(0, Math.min(index, this.total - 1));
+    const n = this.current;
+    const t = this.total;
+
+    // Counter
+    this.counter.textContent =
+      String(n + 1).padStart(2, '0') + ' / ' + String(t).padStart(2, '0');
+
+    // Dots
+    this.navDots.querySelectorAll('.dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === n);
+    });
+
+    // Topbar: filled = proportion of completed slides, accent = current width hint
+    const pct = n / (t - 1);
+    this.topbarFilled.style.flex = String(pct * 0.92);
+    this.topbarAccent.style.flex = '0.08';
+    this.topbarEmpty.style.flex  = String((1 - pct) * 0.92);
+  }
+
+  /* Scroll to slide by index */
+  goTo(index) {
+    const target = this.slides[index];
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.update(index);
+  }
+
+  /* Keyboard navigation */
+  bindKeyboard() {
+    document.addEventListener('keydown', (e) => {
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case ' ':
+          e.preventDefault();
+          this.goTo(this.current + 1);
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+          e.preventDefault();
+          this.goTo(this.current - 1);
+          break;
+        case 'Home':
+          e.preventDefault();
+          this.goTo(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          this.goTo(this.total - 1);
+          break;
+      }
+    });
+  }
+
+  /* Touch / swipe support */
+  bindTouch() {
+    let startY = 0, startX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const dy = startY - e.changedTouches[0].clientY;
+      const dx = startX - e.changedTouches[0].clientX;
+
+      // Only respond to more vertical than horizontal swipe
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 40) {
+        this.goTo(dy > 0 ? this.current + 1 : this.current - 1);
+      }
+    }, { passive: true });
+  }
+
+  /* Wheel navigation with debounce */
+  bindWheel() {
+    let wheelTimeout = null;
+    document.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (wheelTimeout) return;
+      wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 800);
+      this.goTo(e.deltaY > 0 ? this.current + 1 : this.current - 1);
+    }, { passive: false });
+  }
+
+  /* Sync counter/dots when user scrolls manually */
+  bindScroll() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          const idx = this.slides.indexOf(entry.target);
+          if (idx !== -1) this.update(idx);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    this.slides.forEach(slide => observer.observe(slide));
+  }
+
+  /* Reveal animations via IntersectionObserver */
+  observeSlides() {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    this.slides.forEach(slide => revealObserver.observe(slide));
+  }
+}
+
+// Boot the presentation when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  new SlidePresentation();
+
+  /* ===========================================
+     CLICK-TO-COPY for prompt blocks
+     Clicking the block or the button copies data-prompt to clipboard.
+     =========================================== */
+  document.querySelectorAll('.prompt-block').forEach(block => {
+    const copyAction = () => {
+      const text = block.getAttribute('data-prompt');
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = block.querySelector('.copy-btn');
+        if (btn) {
+          btn.classList.add('copied');
+          setTimeout(() => btn.classList.remove('copied'), 1500);
+        }
+      });
+    };
+    block.addEventListener('click', (e) => {
+      if (e.target.closest('.copy-btn')) return; // handled below
+      copyAction();
+    });
+    const btn = block.querySelector('.copy-btn');
+    if (btn) btn.addEventListener('click', copyAction);
+  });
+});
+</script>
+</body>
+</html>
