@@ -1598,30 +1598,22 @@ echo "$out" >&amp;2
       <li class="r d5" data-n="→">
         <div>
           <div class="pt-main">Worktrunk</div>
-          <div class="pt-sub">Each agent gets its own branch and folder. Merging removes both, so nothing is left lying around.</div>
+          <div class="pt-sub">Tell Claude to use it. Claude makes the worktree, merges when you say so, and cleans up after itself.</div>
         </div>
       </li>
     </ul>
     <div class="demo-side r d6">
-      <div class="prompt-block big" data-prompt="git add -A &amp;&amp; git commit -m &quot;Age filter spec, decisions and check hook&quot;">
-        <div class="prompt-label">In the terminal: commit the groundwork</div>
-        <div class="prompt-text">git add -A &amp;&amp; git commit -m "Age filter spec, decisions and check hook"</div>
+      <div class="prompt-block big" data-prompt="Commit the spec, the decisions and the hook.">
+        <div class="prompt-label">Same session, to finish up</div>
+        <div class="prompt-text">Commit the spec, the decisions and the hook.</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
       </div>
-      <div class="prompt-block big" data-prompt="Use Worktrunk (the wt command) to create a worktree on a new branch called age-filter, then move into it and work only there. Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.">
-        <div class="prompt-label">In Claude: type /clear, then tell it to use Worktrunk</div>
-        <div class="prompt-text">Use Worktrunk (the wt command) to create a worktree on a new branch called age-filter, then move into it and work only there. Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.</div>
-        <button class="copy-btn" aria-label="Copy">
-          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-      <div class="prompt-block big" data-prompt="wt merge main">
-        <div class="prompt-label">After the review, in the worktree: merge and clean up</div>
-        <div class="prompt-text">wt merge main</div>
+      <div class="prompt-block big" data-prompt="Use Worktrunk to build docs/specs/age-filter.md in its own worktree. Write the tests first. If the spec does not cover something, stop and ask me.">
+        <div class="prompt-label">Type /clear, then</div>
+        <div class="prompt-text">Use Worktrunk to build docs/specs/age-filter.md in its own worktree. Write the tests first. If the spec does not cover something, stop and ask me.</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>

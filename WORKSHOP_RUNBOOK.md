@@ -37,7 +37,7 @@ Windows Terminal.
 
 Keep a second terminal tab open, so you can look at files while Claude is working.
 
-## 1. See what Claude already knows
+## Start: see what Claude already knows
 
 ```bash
 cat CLAUDE.md
@@ -46,7 +46,7 @@ cat CLAUDE.md
 Claude Code loads this file at the start of every session. Look at the rule about
 libraries: you won't type it today, but Claude should follow it.
 
-## 2. Plan first: let it question you
+## Principle 1. Plan first
 
 Start `claude`, then paste:
 
@@ -80,7 +80,7 @@ Write what we agreed to docs/specs/age-filter.md: the decisions and why, what is
 
 Read the spec before you go on: `docs/specs/age-filter.md`.
 
-## 3. Keep context around: record the decisions
+## Principle 2. Keep context around
 
 In the same session:
 
@@ -90,7 +90,7 @@ Which of the decisions we just made outlive this feature? Suggest a short ADR in
 
 Approve or change the list. Then type `/diff` to see what it wrote.
 
-## 4. Make it deterministic: add a hook
+## Principle 3. Make it deterministic
 
 In the same session:
 
@@ -100,40 +100,24 @@ Add a PostToolUse hook for Edit and Write that runs ruff and the tests from the 
 
 You should see the hook fail on purpose, then pass.
 
-## 5. Keep sessions clean: build in a worktree
+## Principle 4. Keep sessions clean
 
-In your second tab, commit the groundwork:
-
-```bash
-cd ~/donor-api
-git add -A && git commit -m "Age filter spec, decisions and check hook"
-```
-
-Back in Claude, type `/clear` to start with a clean session. Press `Shift+Tab` until it
-says it accepts edits. Then tell Claude to use Worktrunk:
+In the same session:
 
 ```text
-Use Worktrunk (the wt command) to create a worktree on a new branch called age-filter, then move into it and work only there. Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.
+Commit the spec, the decisions and the hook.
 ```
 
-It may ask you to approve moving into the new folder. Say yes.
+Type `/clear` to start with a clean session. Press `Shift+Tab` until it says it accepts
+edits. Then:
 
-<details>
-<summary>Other ways to start</summary>
-
-Leave Claude with `/exit` first. Start the worktree and the session in one line:
-
-```bash
-wt switch -c age-filter -x claude -- --permission-mode acceptEdits 'Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.'
+```text
+Use Worktrunk to build docs/specs/age-filter.md in its own worktree. Write the tests first. If the spec does not cover something, stop and ask me.
 ```
 
-Or skip Worktrunk and let Claude Code make its own worktree:
-
-```bash
-claude --worktree age-filter --permission-mode acceptEdits 'Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.'
-```
-
-</details>
+That's all you need. Claude runs Worktrunk itself: a rule in `CLAUDE.md` tells it to make
+the worktree, work only there, and clean up after the merge. It may ask you to approve
+moving into the new folder. Say yes.
 
 This is the slowest step. Claude can edit files without asking, but it may still ask
 before it runs commands. The hook fails until the feature works, because the tests are
@@ -141,16 +125,10 @@ written first. That's expected.
 
 ### See the result
 
-In your second tab, go to the worktree. With Worktrunk:
+In your second tab, go to the worktree. `wt list` shows where it is if the name differs:
 
 ```bash
 cd ~/donor-api.age-filter
-```
-
-If you used `claude --worktree`:
-
-```bash
-cd ~/donor-api/.claude/worktrees/age-filter
 ```
 
 A new worktree has no database, so load it, then start the app:
@@ -169,7 +147,7 @@ what you decided?
 - **In a terminal:** `git diff main` shows everything since `main`, except new files that
   aren't committed yet.
 
-## 6. Review with a fresh agent
+## Principle 5. Review with a fresh agent
 
 Look at `CODE_REVIEW.md`. It tells the reviewer what to read, what to check and how to
 report. Then, in the same session as the build:
@@ -184,7 +162,7 @@ Read the report and decide what matters. Then:
 Fix the must-fix items.
 ```
 
-## 7. Close the loop
+## Principle 6. Close the loop
 
 ```text
 Which rules in CODING_STANDARDS.md, or problems you just found, could a tool catch every time? Pick the most useful one and turn it into a ruff rule, a test or a hook. Show that it fails on a bad example, then delete that rule from CODING_STANDARDS.md.
@@ -192,18 +170,16 @@ Which rules in CODING_STANDARDS.md, or problems you just found, could a tool cat
 
 The next review has one less thing to remember.
 
-## 8. Merge and clean up
+## Finish: merge and clean up
 
-Leave Claude with `/exit`, and stop the app with `Ctrl+C`. Then, in the worktree:
+Stop the app with `Ctrl+C`. When you're happy with the work, tell Claude:
 
-```bash
-cd ~/donor-api.age-filter
-wt merge main
+```text
+This is ready. Merge it and clean up.
 ```
 
-Worktrunk commits anything left over, merges the branch into `main`, then removes the
-worktree and its branch. Nothing is left lying around. In a shared repo, open a pull
-request instead, and run `wt remove` once it's merged.
+Claude merges the branch into `main` with Worktrunk, which removes the worktree and its
+branch. Nothing is left lying around. In a shared repo, ask for a pull request instead.
 
 ## Take it back to your own repo
 
