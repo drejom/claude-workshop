@@ -1193,14 +1193,14 @@ body {
 </section>
 
 
-<section id="s3" class="slide dark" aria-label="Step zero: own your access">
+<section id="s3" class="slide dark" aria-label="Step zero: access">
   <div class="topline">
-    <div class="label red r d1">Step zero &nbsp;·&nbsp; Own your access</div>
+    <div class="label red r d1">Step zero &nbsp;·&nbsp; Access</div>
   </div>
 
   <h2 class="h2 r d2">
     Run Claude Code through<br>
-    <span class="red">your group's own Microsoft Foundry.</span>
+    <span class="red">the group's Microsoft Foundry.</span>
   </h2>
 
   <div class="stage-grid">
@@ -1209,7 +1209,7 @@ body {
       <ul class="pts plain">
         <li><div class="pt-main">One bill, on the group's subscription</div></li>
         <li><div class="pt-main">Work sign-in, no personal accounts</div></li>
-        <li><div class="pt-main">The group chooses where prompts are processed</div></li>
+        <li><div class="pt-main">We choose where prompts are processed</div></li>
       </ul>
     </div>
     <div class="stage r d4">
@@ -1222,15 +1222,15 @@ body {
     <div class="stage r d5">
       <div class="stage-verb">How</div>
       <ul class="pts plain">
-        <li><div class="pt-main">Access is set up through your group's Azure admin</div></li>
-        <li><div class="pt-main">Ask which hosting option you're on. "Hosted on Azure" keeps prompts on Azure; the other may not</div></li>
+        <li><div class="pt-main">Access is set up through the group's Azure admin (Julie)</div></li>
+        <li><div class="pt-main">Check which hosting option we're on. "Hosted on Azure" keeps prompts on Azure; the other may not</div></li>
       </ul>
     </div>
   </div>
 
   <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">Anthropic is the data processor either way. Agree which data are allowed first</div>
+    <div class="label">Anthropic is the data processor either way. We agree which data are allowed first</div>
   </div>
 </section>
 
@@ -1252,7 +1252,7 @@ body {
       <div class="feat-num">2</div>
       <div class="feat-content">
         <div class="feat-name">Keep context around</div>
-        <div class="feat-one-liner">CLAUDE.md and skills, so you never explain the same thing twice.</div>
+        <div class="feat-one-liner">CLAUDE.md, skills and decision records, so you never explain the same thing twice.</div>
       </div>
     </div>
     <div class="feat-card r d4">
@@ -1273,7 +1273,7 @@ body {
       <div class="feat-num">5</div>
       <div class="feat-content">
         <div class="feat-name">Review with a fresh agent</div>
-        <div class="feat-one-liner">New session, the diff, and your standards. Nothing else.</div>
+        <div class="feat-one-liner">A subagent with a clean context and one fixed set of review instructions.</div>
       </div>
     </div>
     <div class="feat-card r d7">
@@ -1488,14 +1488,20 @@ claude plugin install mattpocock-skills@claude-plugins-official</div>
       <li class="r d5" data-n="→">
         <div>
           <div class="pt-main">Specs</div>
-          <div class="pt-sub">What you decided for one feature.</div>
+          <div class="pt-sub">What you decided for one feature. Done when it ships.</div>
+        </div>
+      </li>
+      <li class="r d6" data-n="→">
+        <div>
+          <div class="pt-main">Decision records (ADRs)</div>
+          <div class="pt-sub">Decisions that outlive the feature, and why. Settled questions stay settled.</div>
         </div>
       </li>
     </ul>
     <div class="demo-side r d6">
-      <div class="prompt-block big" data-prompt="Which of the decisions we just made apply beyond this feature? Suggest at most three lines for CLAUDE.md, and wait for my OK before you edit it.">
+      <div class="prompt-block big" data-prompt="Which of the decisions we just made outlive this feature? Suggest a short ADR in docs/adr/ for each one that would be costly to reverse: what we decided, why, and what we rejected. Suggest at most three lines for CLAUDE.md for everyday rules. Show me the list before you write anything.">
         <div class="prompt-label">Same session</div>
-        <div class="prompt-text">Which of the decisions we just made apply beyond this feature? Suggest at most three lines for CLAUDE.md, and wait for my OK before you edit it.</div>
+        <div class="prompt-text">Which of the decisions we just made outlive this feature? Suggest a short ADR in docs/adr/ for each one that would be costly to reverse: what we decided, why, and what we rejected. Suggest at most three lines for CLAUDE.md for everyday rules. Show me the list before you write anything.</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1506,7 +1512,7 @@ claude plugin install mattpocock-skills@claude-plugins-official</div>
 
   <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">If you have typed it twice, write it down</div>
+    <div class="label">Matt Pocock's grill-with-docs writes the ADRs as you go</div>
   </div>
 </section>
 
@@ -1593,9 +1599,9 @@ echo "$out" >&amp;2
       </li>
     </ul>
     <div class="demo-side r d6">
-      <div class="prompt-block big" data-prompt="git add -A &amp;&amp; git commit -m &quot;Age filter spec, rules and check hook&quot;">
+      <div class="prompt-block big" data-prompt="git add -A &amp;&amp; git commit -m &quot;Age filter spec, decisions and check hook&quot;">
         <div class="prompt-label">In the terminal: commit the groundwork</div>
-        <div class="prompt-text">git add -A &amp;&amp; git commit -m "Age filter spec, rules and check hook"</div>
+        <div class="prompt-text">git add -A &amp;&amp; git commit -m "Age filter spec, decisions and check hook"</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1625,7 +1631,7 @@ echo "$out" >&amp;2
   </div>
 
   <h2 class="h2 r d2">
-    The session that wrote it<br>
+    The context that wrote it<br>
     <span class="red">shouldn't be the one to check it.</span>
   </h2>
 
@@ -1633,14 +1639,14 @@ echo "$out" >&amp;2
     <ul class="pts">
       <li class="r d3" data-n="→">
         <div>
-          <div class="pt-main">Start a new session</div>
-          <div class="pt-sub">It sees the code as it is, not the reasons it was written that way.</div>
+          <div class="pt-main">Spin up a subagent</div>
+          <div class="pt-sub">The coding agent starts it. It gets a clean context, without the reasons the code was written that way.</div>
         </div>
       </li>
       <li class="r d4" data-n="→">
         <div>
-          <div class="pt-main">Give it your standards</div>
-          <div class="pt-sub">One markdown file, or a link to the published standard you follow.</div>
+          <div class="pt-main">Write the instructions once</div>
+          <div class="pt-sub"><code>CODE_REVIEW.md</code> says how to review. <code>CODING_STANDARDS.md</code> says what good looks like.</div>
         </div>
       </li>
       <li class="r d5" data-n="→">
@@ -1651,9 +1657,17 @@ echo "$out" >&amp;2
       </li>
     </ul>
     <div class="demo-side r d6">
-      <div class="prompt-block big" data-prompt="Review everything on this branch that is not on main, including uncommitted changes. Check how it is written against CODING_STANDARDS.md, and what it does against docs/specs/age-filter.md. List problems by severity, with file and line. Do not fix anything.">
-        <div class="prompt-label">In the same worktree, after /clear</div>
-        <div class="prompt-text">Review everything on this branch that is not on main, including uncommitted changes. Check how it is written against CODING_STANDARDS.md, and what it does against docs/specs/age-filter.md. List problems by severity, with file and line. Do not fix anything.</div>
+      <div class="prompt-block big" data-prompt="Start a fresh subagent to review this branch. Tell it only this: follow CODE_REVIEW.md, and the spec is docs/specs/age-filter.md. Show me its full report, and do not fix anything until I say so.">
+        <div class="prompt-label">Same session, when the build is done</div>
+        <div class="prompt-text">Start a fresh subagent to review this branch. Tell it only this: follow CODE_REVIEW.md, and the spec is docs/specs/age-filter.md. Show me its full report, and do not fix anything until I say so.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="/mattpocock-skills:grill-me I want a CODE_REVIEW.md for this repo that any reviewer can follow, human or agent. Look at the code, our standards and recent pull requests first. Keep it to one page.">
+        <div class="prompt-label">Later, to write one for our own repos</div>
+        <div class="prompt-text">/mattpocock-skills:grill-me I want a CODE_REVIEW.md for this repo that any reviewer can follow, human or agent. Look at the code, our standards and recent pull requests first. Keep it to one page.</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1664,7 +1678,7 @@ echo "$out" >&amp;2
 
   <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">Anyone can do this tomorrow: a new session, a diff and a standards file</div>
+    <div class="label">The reviewer follows the file, not the coding agent's version of events</div>
   </div>
 </section>
 
@@ -1727,7 +1741,7 @@ echo "$out" >&amp;2
   <div class="questions-center">
     <div class="q-big r d2">Q&amp;A</div>
     <div class="q-sub r d3">
-      Which of the six would you try first in your own repo?
+      Which of the six should we try first in our own repos?
     </div>
     <div class="q-links r d4">
       <div class="q-link"><div class="q-link-dot"></div><span>Slides and exercise: <a href="https://github.com/drejom/claude-workshop">github.com/drejom/claude-workshop</a></span></div>
