@@ -6,7 +6,7 @@ Slides for the talk this accompanies: [slides/hirn.html](https://drejom.github.i
 
 ## 1. Get access
 
-Access is set up through your group's Azure admin. The team has a Microsoft Foundry resource in the HIRN Azure subscription, and there are two ways to use it:
+Access is set up through the group's Azure admin (Julie). We have a Microsoft Foundry resource in the HIRN Azure subscription, and there are two ways to use it:
 
 | Option | What the admin does | What you do |
 |---|---|---|
@@ -40,10 +40,12 @@ Claude Code needs five settings: one to turn Foundry on, one for the resource, a
 | Setting | Value | What Claude Code uses it for |
 |---|---|---|
 | `CLAUDE_CODE_USE_FOUNDRY` | `1` | Turns on the Foundry provider |
-| `ANTHROPIC_FOUNDRY_RESOURCE` | `[TODO: resource name from your Azure admin]` | The resource name alone, not a URL |
+| `ANTHROPIC_FOUNDRY_RESOURCE` | `your-resource-name` | Provided by the group's Azure admin when your access is set up. Use the name alone, not a URL |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL` | `claude-opus-5-5` | Hard problems and planning |
 | `ANTHROPIC_DEFAULT_SONNET_MODEL` | `claude-sonnet-5-5` | Everyday work |
 | `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `claude-haiku-5-5` | Small background tasks |
+
+In both options below, replace `your-resource-name` with the name provided by the group's Azure admin.
 
 **Option A: settings file.** This works the same on macOS, Linux and Windows. Put this in `~/.claude/settings.json` (on Windows, `%USERPROFILE%\.claude\settings.json`):
 
@@ -51,7 +53,7 @@ Claude Code needs five settings: one to turn Foundry on, one for the resource, a
 {
   "env": {
     "CLAUDE_CODE_USE_FOUNDRY": "1",
-    "ANTHROPIC_FOUNDRY_RESOURCE": "[TODO: resource name from your Azure admin]",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "your-resource-name",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -63,7 +65,7 @@ Claude Code needs five settings: one to turn Foundry on, one for the resource, a
 
 ```bash
 export CLAUDE_CODE_USE_FOUNDRY=1
-export ANTHROPIC_FOUNDRY_RESOURCE=[TODO: resource name from your Azure admin]
+export ANTHROPIC_FOUNDRY_RESOURCE='your-resource-name'
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-5-5'
 export ANTHROPIC_DEFAULT_SONNET_MODEL='claude-sonnet-5-5'
 export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-5-5'
@@ -115,7 +117,7 @@ Inside Claude Code:
 |---|---|
 | `Failed to get token from azureADTokenProvider` | Run `az login`, or set `ANTHROPIC_FOUNDRY_API_KEY` |
 | Repeated connection errors on the first prompt | `ANTHROPIC_FOUNDRY_RESOURCE` must be the real resource name alone, not a URL or the placeholder |
-| `Switched to ... because ... is not available` | A model setting doesn't match a deployment name in the resource; check the names with your Azure admin |
+| `Switched to ... because ... is not available` | A model setting doesn't match a deployment name in the resource; check the names with the group's Azure admin |
 | `/status` shows a provider other than Microsoft Foundry | `CLAUDE_CODE_USE_FOUNDRY=1` isn't set in the shell or settings file Claude Code is reading |
 | `/logout` is unavailable | Expected on Foundry; sign-in is handled by Azure |
 

@@ -12,6 +12,9 @@ A small read-only API over synthetic islet donors. FastAPI, SQLite, pytest, ruff
 ## Rules
 
 - Follow `CODING_STANDARDS.md`.
+- Reviews follow `CODE_REVIEW.md`, in a fresh subagent.
 - Before writing custom code, look for a maintained library. Read its docs or
   source for the version we would install. Don't work from memory.
 - Specs live in `docs/specs/`.
+- Decisions that outlive a feature live in `docs/adr/`. Read them before you
+  propose a design, and don't reopen one unless I ask.
