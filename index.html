@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code Workshop — Power Features for Research</title>
+<title>Claude Code workshops: Denis O'Meally</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,6 +204,10 @@ body {
   margin-top: 2px;
 }
 
+.deck-card { color: inherit; text-decoration: none; transition: border-color 0.2s; }
+.deck-card:hover, .deck-card:focus-visible { border-color: var(--red); }
+.deck-num { font-family: var(--font-mono); font-weight: 700; color: var(--red); text-align: center; }
+
 /* ===========================================
    RESOURCES
    =========================================== */
@@ -273,118 +277,94 @@ body {
   <div class="topbar-seg-3"></div>
 </div>
 
+
 <div class="page">
 
   <!-- Hero -->
-  <div class="hero-label">Claude Code Workshop · University of Canberra · 2026</div>
+  <div class="hero-label">Claude Code workshops · Denis O'Meally</div>
   <h1 class="hero-title">
-    <span class="light">Power</span> <span class="accent">Features</span><br>
-    <span class="light">for Research</span>
+    <span class="light">Working with</span><br>
+    <span class="accent">Claude Code</span>
   </h1>
   <p class="hero-sub">
-    A hands-on workshop on Claude Code for ecologists and genomicists.
-    Slides, exercises, and everything you need to get started.
+    Slides, exercises and setup notes from workshops on coding with an agent. Pick the one you came for.
   </p>
 
   <div class="rule"></div>
 
-  <!-- CTA -->
-  <div class="cta-section">
-    <a class="cta-link" href="slides/workshop.html">
-      <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
-      Workshop Slides
+  <!-- Workshops -->
+  <div class="section-label">Workshops</div>
+  <div class="checklist">
+    <a class="check-item deck-card" href="slides/hirn.html">
+      <div class="deck-num">1</div>
+      <div>
+        <div class="check-main">Six principles for working with an agent</div>
+        <div class="check-code">For developers who already use coding agents &middot; HIRN / IIDP, City of Hope &middot; Dec 2026</div>
+      </div>
     </a>
-    <div class="cta-sub">Navigate with arrow keys, space, or scroll</div>
+    <a class="check-item deck-card" href="slides/workshop.html">
+      <div class="deck-num">2</div>
+      <div>
+        <div class="check-main">Power features for research</div>
+        <div class="check-code">For researchers starting out with coding agents &middot; University of Canberra &middot; 2026</div>
+      </div>
+    </a>
   </div>
 
-  <!-- Pre-workshop Checklist -->
-  <div class="section-label">Pre-Workshop Setup</div>
-  <div class="checklist">
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Install Node.js v18+</div>
-        <div class="check-code">nodejs.org &rarr; LTS download</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Install Claude Code (CLI or Desktop app)</div>
-        <div class="check-code">npm install -g @anthropic-ai/claude-code &nbsp;or&nbsp; claude.ai/download</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Sign in or set an API key</div>
-        <div class="check-code">claude login (Pro/Max) &nbsp;or&nbsp; export ANTHROPIC_API_KEY=sk-ant-...</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Verify it works</div>
-        <div class="check-code">CLI: claude --version &nbsp;&middot;&nbsp; Desktop: open app &rarr; point at a folder</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Exercises -->
-  <div class="section-label">Exercises</div>
-  <div class="checklist">
-    <div class="check-item">
-      <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">1</div>
-      <div>
-        <div class="check-main">Excel &rarr; Plain English Queries</div>
-        <div class="check-code">~15 min &middot; prompts on last slide</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">2</div>
-      <div>
-        <div class="check-main">R targets Pipeline</div>
-        <div class="check-code">~20 min &middot; GSE291397 (Anolis, limma-voom)</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">3</div>
-      <div>
-        <div class="check-main">NCI Gadi &mdash; HPC Job Submission (Hardip)</div>
-        <div class="check-code">~20 min &middot; SSH keys + nf-core/rnaseq test</div>
-      </div>
-    </div>
+  <!-- Materials -->
+  <div class="section-label">Exercises and guides</div>
+  <div class="resources">
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/tree/main/exercises/donor-api">
+      <span class="resource-dot"></span>
+      Donor API starter (six principles)
+    </a>
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">
+      <span class="resource-dot"></span>
+      Claude Code on HIRN Foundry: setup guide
+    </a>
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/tree/main/exercises/02-r-targets-pipeline">
+      <span class="resource-dot"></span>
+      R targets pipeline (power features)
+    </a>
+    <a class="resource-link" href="data/samples.csv">
+      <span class="resource-dot"></span>
+      Sample data CSV (power features)
+    </a>
   </div>
 
   <!-- Resources -->
   <div class="section-label">Resources</div>
   <div class="resources">
-    <a class="resource-link" href="https://docs.anthropic.com/en/docs/claude-code">
+    <a class="resource-link" href="https://code.claude.com/docs">
       <span class="resource-dot"></span>
       Claude Code documentation
+    </a>
+    <a class="resource-link" href="https://code.claude.com/docs/en/microsoft-foundry">
+      <span class="resource-dot"></span>
+      Claude Code on Microsoft Foundry
+    </a>
+    <a class="resource-link" href="https://github.com/mattpocock/skills">
+      <span class="resource-dot"></span>
+      Matt Pocock's skills (grill-me)
+    </a>
+    <a class="resource-link" href="https://worktrunk.dev">
+      <span class="resource-dot"></span>
+      Worktrunk
     </a>
     <a class="resource-link" href="https://github.com/modelcontextprotocol/servers">
       <span class="resource-dot"></span>
       MCP server ecosystem
     </a>
-    <a class="resource-link" href="https://github.com/pachterlab/edgePython">
-      <span class="resource-dot"></span>
-      edgePython MCP
-    </a>
-    <a class="resource-link" href="https://github.com/K-Dense-AI/claude-scientific-skills">
-      <span class="resource-dot"></span>
-      Claude scientific skills
-    </a>
     <a class="resource-link" href="https://github.com/drejom/claude-workshop">
       <span class="resource-dot"></span>
-      This workshop repo on GitHub
+      This repo on GitHub
     </a>
   </div>
 
 </div>
 
 <div class="footer">
-  <div class="footer-text">Denis O'Meally &middot; University of Canberra &middot; 2026</div>
+  <div class="footer-text">Denis O'Meally &middot; 2026</div>
 </div>
 
 </body>

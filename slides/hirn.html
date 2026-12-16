@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Six principles for working with an agent: Claude Code for HIRN / IIDP</title>
+
+<!-- Fonts: Space Grotesk (display/body) + Space Mono (code/labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES — SWISS MODERN THEME
+   Modify these to change the whole look.
+   =========================================== */
+:root {
+  /* Core palette */
+  --ink:          #0f0f0f;
+  --paper:        #f2f0ec;
+  --paper-warm:   #ede9e1;
+  --red:          #e63c2f;
+  --red-light:    rgba(230, 60, 47, 0.08);
+  --muted:        #777;
+  --rule:         rgba(15,15,15,0.15);
+  --rule-strong:  rgba(15,15,15,0.85);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono:    'Space Mono', monospace;
+
+  /* Scale — all responsive via clamp() */
+  --size-hero:    clamp(2.2rem, 7vw, 5.5rem);
+  --size-h2:      clamp(1.4rem, 3.5vw, 2.8rem);
+  --size-h3:      clamp(1rem, 2vw, 1.5rem);
+  --size-body:    clamp(1.44rem, 2.2vw, 1.9rem);
+  --size-small:   clamp(1.1rem,  1.5vw, 1.36rem);
+  --size-mono:    clamp(1.0rem,  1.4vw, 1.24rem);
+
+  /* Spacing */
+  --pad:          clamp(1.5rem, 4vw, 3.5rem);
+  --gap:          clamp(0.8rem, 2vh, 1.75rem);
+  --gap-sm:       clamp(0.4rem, 1vh, 0.85rem);
+
+  /* Animation */
+  --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
+  --dur:          0.55s;
+}
+
+/* ===========================================
+   RESET & BASE
+   =========================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-display);
+  background: var(--paper);
+  color: var(--ink);
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===========================================
+   SLIDE CONTAINER
+   CRITICAL: Every slide = exact viewport height, no scroll.
+   =========================================== */
+.slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--paper);
+  padding: var(--pad);
+}
+
+/* Alternating tints for rhythm */
+.slide.alt { background: var(--paper-warm); }
+.slide.dark {
+  background: var(--ink);
+  color: var(--paper);
+  --rule: rgba(242,240,236,0.15);
+  --rule-strong: rgba(242,240,236,0.8);
+  --muted: #999;
+}
+.slide.dark .topline { border-color: rgba(242,240,236,0.25); }
+
+/* ===========================================
+   TOPBAR ACCENT STRIP — Fixed, always visible
+   =========================================== */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  display: flex;
+  z-index: 100;
+  pointer-events: none;
+}
+.topbar-seg {
+  height: 100%;
+  transition: flex 0.6s var(--ease-out);
+}
+.topbar-seg.filled { background: var(--ink); }
+.topbar-seg.accent { background: var(--red); }
+.topbar-seg.empty  { background: var(--rule); flex: 1; }
+
+/* ===========================================
+   PROGRESS COUNTER — top right
+   =========================================== */
+#progress-counter {
+  position: fixed;
+  top: clamp(0.5rem, 1.5vh, 1rem);
+  right: var(--pad);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  z-index: 100;
+  pointer-events: none;
+  letter-spacing: 0.05em;
+}
+
+/* ===========================================
+   NAV DOTS — right edge
+   =========================================== */
+#nav-dots {
+  position: fixed;
+  right: calc(var(--pad) / 2);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 100;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  opacity: 0.3;
+  cursor: pointer;
+  transition: opacity 0.3s, transform 0.3s, background 0.3s;
+}
+.dot.active {
+  opacity: 1;
+  transform: scale(1.5);
+  background: var(--red);
+}
+.dot:hover { opacity: 0.7; }
+
+/* ===========================================
+   KEYBOARD HINT — bottom right
+   =========================================== */
+#keyboard-hint {
+  position: fixed;
+  bottom: clamp(0.75rem, 2vh, 1.25rem);
+  right: var(--pad);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  z-index: 100;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ===========================================
+   SHARED LAYOUT HELPERS
+   =========================================== */
+.topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--rule-strong);
+  padding-bottom: var(--gap-sm);
+  margin-bottom: var(--gap);
+  flex-shrink: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.label.red { color: var(--red); }
+
+.slide-num {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+}
+
+.bottomline {
+  margin-top: auto;
+  padding-top: var(--gap-sm);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex-shrink: 0;
+}
+
+/* Red bullet for footer */
+.dot-red {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* ===========================================
+   REVEAL ANIMATIONS
+   Triggered by .visible class via IntersectionObserver
+   =========================================== */
+.r { /* generic reveal */
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-left {
+  opacity: 0;
+  transform: translateX(-18px);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-right {
+  opacity: 0;
+  transform: translateX(18px);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-scale {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.r-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+
+/* When slide is visible, animate children */
+.slide.visible .r,
+.slide.visible .r-left,
+.slide.visible .r-right,
+.slide.visible .r-scale {
+  opacity: 1;
+  transform: none;
+}
+.slide.visible .r-line { transform: scaleX(1); }
+
+/* Stagger delays for sequential entrance */
+.d1 { transition-delay: 0.05s !important; }
+.d2 { transition-delay: 0.15s !important; }
+.d3 { transition-delay: 0.25s !important; }
+.d4 { transition-delay: 0.35s !important; }
+.d5 { transition-delay: 0.45s !important; }
+.d6 { transition-delay: 0.55s !important; }
+.d7 { transition-delay: 0.65s !important; }
+.d8 { transition-delay: 0.75s !important; }
+.d9 { transition-delay: 0.85s !important; }
+.d10{ transition-delay: 0.95s !important; }
+.d11{ transition-delay: 1.05s !important; }
+.d12{ transition-delay: 1.15s !important; }
+
+/* ===========================================
+   SLIDE 1 — TITLE
+   =========================================== */
+.slide-title {
+  justify-content: space-between;
+  background: var(--ink);
+  color: var(--paper);
+  --rule: rgba(242,240,236,0.15);
+  --rule-strong: rgba(242,240,236,0.7);
+  --muted: #888;
+}
+
+.title-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-text {
+  font-size: var(--size-hero);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+.hero-text .red-word { color: var(--red); }
+.hero-text .light { font-weight: 300; }
+
+.title-byline {
+  margin-top: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex-wrap: wrap;
+}
+.byline-item {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.08em;
+  color: #888;
+}
+.byline-sep { color: var(--red); }
+
+/* Title decoration bar */
+.title-bar {
+  height: 3px;
+  background: var(--red);
+  width: 100%;
+}
+
+/* ===========================================
+   SLIDE 2 — WHERE CLAUDE CODE FITS
+   =========================================== */
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+  flex: 1;
+  align-content: center;
+}
+
+.scope-card {
+  border: 1px solid var(--rule);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  background: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.scope-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--red);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.slide.visible .scope-card::before { transform: scaleY(1); }
+.scope-card:nth-child(1)::before { transition-delay: 0.3s; }
+.scope-card:nth-child(2)::before { transition-delay: 0.4s; }
+.scope-card:nth-child(3)::before { transition-delay: 0.5s; }
+.scope-card:nth-child(4)::before { transition-delay: 0.6s; }
+.scope-card:nth-child(5)::before { transition-delay: 0.7s; }
+.scope-card:nth-child(6)::before { transition-delay: 0.8s; }
+
+.scope-icon { font-size: clamp(1.1rem, 2vw, 1.6rem); }
+
+.scope-title {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.scope-desc {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ===========================================
+   SLIDE 3 — WHY THIS AUDIENCE
+   =========================================== */
+.pain-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  flex: 1;
+  align-content: center;
+}
+
+.pain-col h3 {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  margin-bottom: var(--gap-sm);
+  padding-bottom: var(--gap-sm);
+  border-bottom: 1px solid var(--rule);
+}
+.pain-col h3.before-head { color: var(--muted); }
+.pain-col h3.after-head  { color: var(--red); }
+
+.pain-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.3rem, 0.8vh, 0.6rem);
+}
+
+.pain-list li {
+  font-size: var(--size-body);
+  line-height: 1.4;
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+}
+
+.pain-list li::before {
+  content: attr(data-mark);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  flex-shrink: 0;
+  width: 1.5em;
+  color: var(--muted);
+}
+
+.pain-list.after li::before { color: var(--red); }
+
+/* ===========================================
+   FEATURE SLIDES (4 & 5) — Power Features
+   =========================================== */
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(0.4rem, 1.2vh, 0.9rem);
+  flex: 1;
+}
+
+.feat-card {
+  border: 1px solid var(--rule);
+  padding: clamp(0.65rem, 1.5vw, 1.1rem);
+  display: grid;
+  grid-template-columns: clamp(2rem, 3.5vw, 3rem) 1fr;
+  gap: clamp(0.5rem, 1vw, 0.85rem);
+  align-items: start;
+  background: white;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.slide.dark .feat-card {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.feat-card:hover { border-color: var(--red); }
+
+/* Animated corner on visible */
+.feat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 0 18px 18px;
+  border-color: transparent transparent var(--red) transparent;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.slide.visible .feat-card::after { opacity: 1; }
+
+/* Feature icon container */
+.feat-icon {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+  color: var(--red);
+}
+.feat-icon svg {
+  width: clamp(20px, 2.5vw, 28px);
+  height: clamp(20px, 2.5vw, 28px);
+  stroke: var(--red);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rainbow gradient text for ultrathink */
+.rainbow-text {
+  background: linear-gradient(90deg, #e63c2f, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+  line-height: 1;
+}
+
+.feat-content {}
+
+.feat-name {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: clamp(2px, 0.4vh, 4px);
+  line-height: 1.2;
+}
+
+.feat-one-liner {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.feat-tag {
+  display: inline-block;
+  margin-top: clamp(3px, 0.5vh, 6px);
+  font-family: var(--font-mono);
+  font-size: calc(var(--size-mono) * 0.9);
+  background: var(--red-light);
+  color: var(--red);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.slide.dark .feat-tag {
+  background: rgba(230,60,47,0.2);
+}
+
+/* ===========================================
+   SLIDE 6 — EXERCISE DEMO ARC
+   =========================================== */
+.arc-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.arc-step {
+  display: grid;
+  grid-template-columns: clamp(2rem, 4vw, 3.5rem) 1fr;
+  gap: var(--gap);
+  align-items: stretch;
+  position: relative;
+}
+
+.arc-step:not(:last-child) .arc-line-wrap::after {
+  content: '';
+  position: absolute;
+  top: clamp(18px, 3vh, 26px);
+  left: calc(clamp(2rem, 4vw, 3.5rem) / 2 - 1px);
+  width: 2px;
+  height: calc(100% - clamp(18px, 3vh, 26px) + var(--gap));
+  background: var(--rule);
+}
+
+.arc-num-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.arc-circle {
+  width: clamp(24px, 3.5vw, 36px);
+  height: clamp(24px, 3.5vw, 36px);
+  border-radius: 50%;
+  border: 2px solid var(--rule-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 700;
+  background: var(--paper);
+  flex-shrink: 0;
+  z-index: 1;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.arc-step.highlight .arc-circle {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+
+.arc-body {
+  padding-bottom: var(--gap);
+}
+
+.arc-title {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: clamp(3px, 0.5vh, 6px);
+}
+
+.arc-desc {
+  font-size: var(--size-body);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.arc-tag {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--red);
+  letter-spacing: 0.05em;
+}
+
+/* ===========================================
+   SLIDE 7 — CHECKLIST
+   =========================================== */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.2vh, 1rem);
+  flex: 1;
+  justify-content: center;
+}
+
+.check-item {
+  display: grid;
+  grid-template-columns: clamp(1.5rem, 2.5vw, 2rem) 1fr;
+  gap: var(--gap);
+  align-items: center;
+  padding: clamp(0.6rem, 1.5vh, 1rem);
+  border: 1px solid var(--rule);
+  background: white;
+}
+
+.check-box {
+  width: clamp(18px, 2.2vw, 26px);
+  height: clamp(18px, 2.2vw, 26px);
+  border: 2px solid var(--rule-strong);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  flex-shrink: 0;
+  color: var(--red);
+  font-weight: 700;
+  background: var(--red-light);
+}
+
+.check-text {}
+.check-main { font-size: var(--size-body); font-weight: 500; }
+.check-code {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ===========================================
+   SLIDE 8 — QUESTIONS / OPEN FLOOR
+   =========================================== */
+.questions-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.q-big {
+  font-size: clamp(3rem, 11vw, 9rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: var(--red);
+}
+
+.q-sub {
+  font-size: var(--size-h3);
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 36ch;
+  line-height: 1.45;
+}
+
+.q-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-sm);
+}
+
+.q-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--muted);
+}
+
+.q-link-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* ===========================================
+   EXERCISE PROMPTS SLIDE (s11)
+   =========================================== */
+.prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.6rem, 1.5vw, 1.2rem);
+  flex: 1;
+  align-content: start;
+  margin-top: var(--gap);
+}
+
+.exercise-group {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.3rem, 0.8vh, 0.6rem);
+}
+
+.ex-heading {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.85vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+  padding-bottom: clamp(0.2rem, 0.5vh, 0.4rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.prompt-block {
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 6px;
+  padding: clamp(0.5rem, 1vw, 0.8rem);
+  padding-right: clamp(2rem, 3vw, 2.5rem);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out), box-shadow 0.15s;
+}
+
+.prompt-block:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.prompt-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.75vw, 0.65rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  margin-bottom: clamp(0.15rem, 0.3vh, 0.25rem);
+}
+
+.prompt-text {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: rgba(242,240,236,0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.copy-btn {
+  position: absolute;
+  top: clamp(0.35rem, 0.6vw, 0.5rem);
+  right: clamp(0.35rem, 0.6vw, 0.5rem);
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(242,240,236,0.4);
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.copy-btn:hover { color: var(--red); }
+
+.copy-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy-btn .icon-check { display: none; }
+.copy-btn.copied .icon-clipboard { display: none; }
+.copy-btn.copied .icon-check { display: block; }
+.copy-btn.copied { color: #22c55e; }
+
+.slide.alt .prompt-block {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ===========================================
+   RESPONSIVE BREAKPOINTS
+   =========================================== */
+@media (max-height: 700px) {
+  :root {
+    --pad: clamp(1rem, 3vw, 2rem);
+    --gap: clamp(0.5rem, 1.5vh, 1rem);
+    --gap-sm: clamp(0.3rem, 0.8vh, 0.5rem);
+    --size-hero: clamp(1.75rem, 5.5vw, 3.5rem);
+  }
+}
+
+@media (max-height: 600px) {
+  :root {
+    --pad: clamp(0.75rem, 2.5vw, 1.5rem);
+    --gap: clamp(0.4rem, 1vh, 0.75rem);
+    --size-hero: clamp(1.5rem, 5vw, 2.5rem);
+    --size-h2: clamp(1rem, 2.5vw, 1.75rem);
+  }
+  #nav-dots, #keyboard-hint { display: none; }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --pad: clamp(0.5rem, 2vw, 1rem);
+    --gap: clamp(0.3rem, 0.8vh, 0.6rem);
+    --size-body: clamp(0.6rem, 0.9vw, 0.75rem);
+  }
+}
+
+@media (max-width: 768px) {
+  .scope-grid { grid-template-columns: repeat(2, 1fr); }
+  .pain-split { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; grid-template-rows: repeat(6, 1fr); }
+  .prompt-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 500px) {
+  .scope-grid { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; }
+}
+
+/* ===========================================
+   REDUCED MOTION
+   =========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ===========================================
+   HIRN DECK ADDITIONS
+   Components added for slides/hirn.html on top of
+   the shared workshop theme above.
+   =========================================== */
+.h2 {
+  font-size: var(--size-h2);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: var(--gap);
+  flex-shrink: 0;
+}
+.h2 .red { color: var(--red); }
+
+.slide code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+}
+
+/* Two-column body */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 3vw, 3rem);
+  flex: 1;
+  align-content: center;
+  align-items: center;
+  min-height: 0;
+}
+.cols.wide-right { grid-template-columns: 5fr 6fr; }
+
+/* Numbered points: principles, steps, guardrails */
+.pts {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.pts li {
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  align-items: baseline;
+}
+.pts li::before {
+  content: attr(data-n);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 700;
+  color: var(--red);
+}
+.pt-main {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.pt-sub {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.4;
+  margin-top: 3px;
+}
+
+/* Example-prompt chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  margin-bottom: var(--gap);
+  flex-shrink: 0;
+}
+.chip {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  border: 1px solid var(--rule);
+  background: white;
+  padding: 0.3em 0.75em;
+}
+
+/* Principles slide: three stages */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  flex: 1;
+  align-content: center;
+  min-height: 0;
+}
+.stage {
+  border-top: 3px solid var(--red);
+  padding-top: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.stage-when {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.stage-verb {
+  font-size: clamp(1.8rem, 4.2vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Code block */
+.code-block {
+  background: var(--ink);
+  color: rgba(242,240,236,0.92);
+  font-family: var(--font-mono);
+  font-size: clamp(0.78rem, 1.05vw, 1.05rem);
+  line-height: 1.6;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+  border-left: 3px solid var(--red);
+  border-radius: 0 6px 6px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.code-block .c { color: #8d8d8d; }
+.code-block .hl { color: #ff8a7f; }
+.code-block .todo {
+  background: var(--red);
+  color: white;
+  padding: 0 0.35em;
+}
+.code-caption {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  color: var(--muted);
+  margin-top: var(--gap-sm);
+  line-height: 1.4;
+}
+
+/* Numbered cards reuse .feat-card; the icon slot holds a number */
+.feat-num {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 700;
+  color: var(--red);
+  padding-top: 0.25em;
+}
+.feature-grid.two-rows { grid-template-rows: repeat(2, 1fr); }
+
+/* Demo interstitials: full-bleed dark, one big line, a prompt to paste */
+.slide.demo { justify-content: center; }
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+.demo-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: var(--gap);
+}
+.demo-big {
+  font-size: clamp(2.4rem, 6.5vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  margin-bottom: clamp(1rem, 3vh, 2.25rem);
+}
+.demo-big .red { color: var(--red); }
+.demo-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.demo-points li {
+  font-size: var(--size-body);
+  line-height: 1.3;
+  padding-left: 1.1em;
+  position: relative;
+}
+.demo-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.demo-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.slide.dark .prompt-block {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.prompt-block.big {
+  padding: clamp(0.8rem, 1.5vw, 1.25rem);
+  padding-right: 2.75rem;
+}
+.prompt-block.big .prompt-label {
+  font-size: clamp(0.7rem, 0.9vw, 0.85rem);
+  margin-bottom: 0.5em;
+}
+.prompt-block.big .prompt-text {
+  font-size: clamp(0.82rem, 1.15vw, 1.1rem);
+  line-height: 1.55;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+/* Screenshot slide */
+.shot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shot img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 8px;
+}
+
+/* Points without a number column */
+.pts.plain li { display: block; }
+.pts.plain .pt-main { font-weight: 500; font-size: var(--size-small); line-height: 1.35; }
+
+/* Links on the closing slide */
+.q-link a { color: inherit; text-decoration: none; }
+.q-link a:hover { color: var(--red); }
+
+@media (max-width: 768px) {
+  .cols, .cols.wide-right, .stage-grid, .demo-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     FIXED UI CHROME
+     ===================================================== -->
+<div class="topbar" id="topbar" aria-hidden="true">
+  <div class="topbar-seg filled" id="topbar-filled" style="flex:0"></div>
+  <div class="topbar-seg accent" id="topbar-accent" style="flex:0.08"></div>
+  <div class="topbar-seg empty"  id="topbar-empty"  style="flex:1"></div>
+</div>
+<div id="progress-counter" aria-live="polite">01 / 13</div>
+<nav id="nav-dots" aria-label="Slide navigation"></nav>
+<div id="keyboard-hint" aria-hidden="true">← → Space</div>
+
+
+<section id="s1" class="slide slide-title" aria-label="Title slide">
+  <div class="topline r d1">
+    <div class="label">Claude Code &nbsp;·&nbsp; HIRN / IIDP &nbsp;·&nbsp; City of Hope &nbsp;·&nbsp; December 2026</div>
+  </div>
+
+  <div class="title-main">
+    <div class="hero-text r d2">
+      <span class="light">Six principles</span><br>
+      <span class="light">for</span> <span class="red-word">working with</span><br>
+      <span class="red-word">an agent</span>
+    </div>
+    <div class="title-byline r d3">
+      <span class="byline-item">Denis O'Meally</span>
+      <span class="byline-sep">·</span>
+      <span class="byline-item">A short workshop with one worked exercise</span>
+    </div>
+  </div>
+
+  <div class="title-bar r-line d4"></div>
+</section>
+
+
+<section id="s2" class="slide" aria-label="The big idea">
+  <div class="topline">
+    <div class="label r d1">The big idea</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    The agent is only as good as<br>
+    <span class="red">the context and guardrails you give it.</span>
+  </h2>
+
+  <div class="pain-split">
+    <div class="pain-col">
+      <h3 class="after-head r d3">Context: what it knows</h3>
+      <ul class="pain-list after r d4">
+        <li data-mark="→">A spec you agreed on before any code</li>
+        <li data-mark="→">Rules and skills that outlast the session</li>
+        <li data-mark="→">A clean session for each task</li>
+      </ul>
+    </div>
+    <div class="pain-col">
+      <h3 class="after-head r d5">Guardrails: what it can't get past</h3>
+      <ul class="pain-list after r d6">
+        <li data-mark="→">Tests, types and linters it has to pass</li>
+        <li data-mark="→">Hooks that run whether or not it remembers</li>
+        <li data-mark="→">A reviewer that didn't write the code</li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+
+<section id="s3" class="slide dark" aria-label="Step zero: own your access">
+  <div class="topline">
+    <div class="label red r d1">Step zero &nbsp;·&nbsp; Own your access</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Run Claude Code through<br>
+    <span class="red">your group's own Microsoft Foundry.</span>
+  </h2>
+
+  <div class="stage-grid">
+    <div class="stage r d3">
+      <div class="stage-verb">Why</div>
+      <ul class="pts plain">
+        <li><div class="pt-main">One bill, on the group's subscription</div></li>
+        <li><div class="pt-main">Work sign-in, no personal accounts</div></li>
+        <li><div class="pt-main">The group chooses where prompts are processed</div></li>
+      </ul>
+    </div>
+    <div class="stage r d4">
+      <div class="stage-verb">What</div>
+      <ul class="pts plain">
+        <li><div class="pt-main">A Foundry resource with a deployment for each Claude model</div></li>
+        <li><div class="pt-main">A few settings that point Claude Code at it</div></li>
+      </ul>
+    </div>
+    <div class="stage r d5">
+      <div class="stage-verb">How</div>
+      <ul class="pts plain">
+        <li><div class="pt-main">Access is set up through your group's Azure admin</div></li>
+        <li><div class="pt-main">Ask which hosting option you're on. "Hosted on Azure" keeps prompts on Azure; the other may not</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Anthropic is the data processor either way. Agree which data are allowed first</div>
+  </div>
+</section>
+
+
+<section id="s4" class="slide" aria-label="The six principles">
+  <div class="topline">
+    <div class="label r d1">Six principles</div>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feat-card r d2">
+      <div class="feat-num">1</div>
+      <div class="feat-content">
+        <div class="feat-name">Plan first</div>
+        <div class="feat-one-liner">Let it question you, then write a spec. Look for a library before writing code.</div>
+      </div>
+    </div>
+    <div class="feat-card r d3">
+      <div class="feat-num">2</div>
+      <div class="feat-content">
+        <div class="feat-name">Keep context around</div>
+        <div class="feat-one-liner">CLAUDE.md and skills, so you never explain the same thing twice.</div>
+      </div>
+    </div>
+    <div class="feat-card r d4">
+      <div class="feat-num">3</div>
+      <div class="feat-content">
+        <div class="feat-name">Make it deterministic</div>
+        <div class="feat-one-liner">If a script can do it, it shouldn't be a prompt.</div>
+      </div>
+    </div>
+    <div class="feat-card r d5">
+      <div class="feat-num">4</div>
+      <div class="feat-content">
+        <div class="feat-name">Keep sessions clean</div>
+        <div class="feat-one-liner">One task, one session, one worktree.</div>
+      </div>
+    </div>
+    <div class="feat-card r d6">
+      <div class="feat-num">5</div>
+      <div class="feat-content">
+        <div class="feat-name">Review with a fresh agent</div>
+        <div class="feat-one-liner">New session, the diff, and your standards. Nothing else.</div>
+      </div>
+    </div>
+    <div class="feat-card r d7">
+      <div class="feat-num">6</div>
+      <div class="feat-content">
+        <div class="feat-name">Close the loop</div>
+        <div class="feat-one-liner">What review keeps finding becomes a lint rule, a test or a hook.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Each one is a step in the exercise</div>
+  </div>
+</section>
+
+
+<section id="s5" class="slide dark demo" aria-label="The exercise">
+  <div class="topline">
+    <div class="label red r d1">The exercise</div>
+  </div>
+
+  <div class="demo-grid">
+    <div>
+      <div class="demo-big r d2">A donor API<br>with <span class="red">one gap.</span></div>
+      <ul class="demo-points r d3">
+        <li>120 synthetic islet donors: a CSV, loaded into SQLite</li>
+        <li>A small FastAPI app that can list them and fetch one</li>
+        <li>The task: filter donors by age, and show the results on a page</li>
+        <li>Follow along, or watch and take the prompts home</li>
+      </ul>
+    </div>
+
+    <div class="demo-side r d4">
+      <div class="prompt-block big" data-prompt="cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
+git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m &quot;Starter&quot;
+uv run load.py &amp;&amp; uv run pytest -q
+claude plugin install mattpocock-skills@claude-plugins-official">
+        <div class="prompt-label">Set up, from the claude-workshop repo &middot; click to copy</div>
+        <div class="prompt-text">cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
+git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m "Starter"
+uv run load.py &amp;&amp; uv run pytest -q
+claude plugin install mattpocock-skills@claude-plugins-official</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="claude">
+        <div class="prompt-label">Then start Claude Code in ~/donor-api</div>
+        <div class="prompt-text">claude</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Needs git, uv and Claude Code &nbsp;·&nbsp; github.com/drejom/claude-workshop</div>
+  </div>
+</section>
+
+
+<section id="s6" class="slide alt" aria-label="Principle 1: Plan first">
+  <div class="topline">
+    <div class="label r d1">Principle 1 &nbsp;·&nbsp; Plan first</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Say what you want, vaguely.<br>
+    <span class="red">Let it find the gaps.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Grill</div>
+          <div class="pt-sub">It reads the code and the data, then asks questions in rounds, each with a recommended answer.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Libraries before custom code</div>
+          <div class="pt-sub">It looks for a maintained package and reads the source, not its memory.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">Write the spec</div>
+          <div class="pt-sub">The next session works from the file, not from this chat.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="/mattpocock-skills:grill-me I want people to be able to filter donors by age and see the results on a page. Look at the code and the data first. Don&#x27;t write any code yet.">
+        <div class="prompt-label">First</div>
+        <div class="prompt-text">/mattpocock-skills:grill-me I want people to be able to filter donors by age and see the results on a page. Look at the code and the data first. Don't write any code yet.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="Write what we agreed to docs/specs/age-filter.md: the decisions and why, what is out of scope, and how we will test it.">
+        <div class="prompt-label">When you agree</div>
+        <div class="prompt-text">Write what we agreed to docs/specs/age-filter.md: the decisions and why, what is out of scope, and how we will test it.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">grill-me is one of Matt Pocock's skills: github.com/mattpocock/skills</div>
+  </div>
+</section>
+
+
+<section id="s7" class="slide dark" aria-label="What the grilling should surface">
+  <div class="topline">
+    <div class="label red r d1">Principle 1 &nbsp;·&nbsp; What the grilling should surface</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    The prompt left these out.<br>
+    <span class="red">The questions should bring them back.</span>
+  </h2>
+
+  <div class="feature-grid">
+    <div class="feat-card r d3">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">Some ages are blank</div>
+        <div class="feat-one-liner">Three donors have none. Hide them, or show them separately?</div>
+      </div>
+    </div>
+    <div class="feat-card r d4">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">Some ages are "90+"</div>
+        <div class="feat-one-liner">Does a search for 85 to 95 include them?</div>
+      </div>
+    </div>
+    <div class="feat-card r d5">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">Some ages are in months</div>
+        <div class="feat-one-liner">Is "8 mo" a 0? What does the page display?</div>
+      </div>
+    </div>
+    <div class="feat-card r d6">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">Age is stored as text</div>
+        <div class="feat-one-liner">So "9" sorts after "20". Fix it at load, or in the query?</div>
+      </div>
+    </div>
+    <div class="feat-card r d7">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">The edges of the range</div>
+        <div class="feat-one-liner">Inclusive? One end open? What if the minimum is above the maximum?</div>
+      </div>
+    </div>
+    <div class="feat-card r d8">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">How the page is built</div>
+        <div class="feat-one-liner">A template library or hand-written HTML? All rows, or pages of them?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">If it doesn't ask, you raise it. Your domain knowledge gets in here</div>
+  </div>
+</section>
+
+
+<section id="s8" class="slide" aria-label="Principle 2: Keep context around">
+  <div class="topline">
+    <div class="label r d1">Principle 2 &nbsp;·&nbsp; Keep context around</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Say it once.<br>
+    <span class="red">Put it where every session reads it.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">CLAUDE.md</div>
+          <div class="pt-sub">Commands, stack and rules. Short, checked in, and reviewed like code.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Skills</div>
+          <div class="pt-sub">How to do a job, loaded only when it's needed. Grill-me is one.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">Specs</div>
+          <div class="pt-sub">What you decided for one feature.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Which of the decisions we just made apply beyond this feature? Suggest at most three lines for CLAUDE.md, and wait for my OK before you edit it.">
+        <div class="prompt-label">Same session</div>
+        <div class="prompt-text">Which of the decisions we just made apply beyond this feature? Suggest at most three lines for CLAUDE.md, and wait for my OK before you edit it.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">If you have typed it twice, write it down</div>
+  </div>
+</section>
+
+
+<section id="s9" class="slide alt" aria-label="Principle 3: Make it deterministic">
+  <div class="topline">
+    <div class="label r d1">Principle 3 &nbsp;·&nbsp; Make it deterministic</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    If a script can do it,<br>
+    <span class="red">it shouldn't be a prompt.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Give it a way to check itself</div>
+          <div class="pt-sub">Tests, a type checker, a linter, or a short script it can run.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Hooks run every time</div>
+          <div class="pt-sub">A rule in CLAUDE.md is a request. A hook always runs.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Add a PostToolUse hook for Edit and Write that runs ruff and the tests. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.">
+        <div class="prompt-label">Same session</div>
+        <div class="prompt-text">Add a PostToolUse hook for Edit and Write that runs ruff and the tests. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="code-block"><span class="c"># .claude/hooks/check.sh, run after every edit</span>
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+out=$(uv run ruff check . 2>&amp;1 \
+  &amp;&amp; uv run pytest -q 2>&amp;1) &amp;&amp; exit 0
+echo "$out" >&amp;2
+<span class="hl">exit 2</span>   <span class="c"># Claude sees the failure</span></div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Ask for the script once, not for the behaviour every time</div>
+  </div>
+</section>
+
+
+<section id="s10" class="slide" aria-label="Principle 4: Keep sessions clean">
+  <div class="topline">
+    <div class="label r d1">Principle 4 &nbsp;·&nbsp; Keep sessions clean</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    One task, one session,<br>
+    <span class="red">one worktree.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Long sessions drift</div>
+          <div class="pt-sub">Early instructions fade. Finish the task, then start fresh.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">The spec carries over</div>
+          <div class="pt-sub">A new session needs the file, not the conversation.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">Worktrunk</div>
+          <div class="pt-sub">Each agent gets its own branch and folder, so several can run at once.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="git add -A &amp;&amp; git commit -m &quot;Age filter spec, rules and check hook&quot;">
+        <div class="prompt-label">In the terminal: commit the groundwork</div>
+        <div class="prompt-text">git add -A &amp;&amp; git commit -m "Age filter spec, rules and check hook"</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="wt switch -c age-filter -x claude -- &#x27;Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.&#x27;">
+        <div class="prompt-label">Then build in a new worktree</div>
+        <div class="prompt-text">wt switch -c age-filter -x claude -- 'Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.'</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">worktrunk.dev &nbsp;·&nbsp; Without it: git worktree add, then claude</div>
+  </div>
+</section>
+
+
+<section id="s11" class="slide alt" aria-label="Principle 5: Review with a fresh agent">
+  <div class="topline">
+    <div class="label r d1">Principle 5 &nbsp;·&nbsp; Review with a fresh agent</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    The session that wrote it<br>
+    <span class="red">shouldn't be the one to check it.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Start a new session</div>
+          <div class="pt-sub">It sees the code as it is, not the reasons it was written that way.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Give it your standards</div>
+          <div class="pt-sub">One markdown file, or a link to the published standard you follow.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">A person still decides</div>
+          <div class="pt-sub">Read the diff yourself before it merges.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Review everything on this branch that is not on main, including uncommitted changes. Check how it is written against CODING_STANDARDS.md, and what it does against docs/specs/age-filter.md. List problems by severity, with file and line. Do not fix anything.">
+        <div class="prompt-label">In the same worktree, after /clear</div>
+        <div class="prompt-text">Review everything on this branch that is not on main, including uncommitted changes. Check how it is written against CODING_STANDARDS.md, and what it does against docs/specs/age-filter.md. List problems by severity, with file and line. Do not fix anything.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Anyone can do this tomorrow: a new session, a diff and a standards file</div>
+  </div>
+</section>
+
+
+<section id="s12" class="slide" aria-label="Principle 6: Close the loop">
+  <div class="topline">
+    <div class="label r d1">Principle 6 &nbsp;·&nbsp; Close the loop</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Found it twice?<br>
+    <span class="red">Make a tool find it next time.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Standards start as prose</div>
+          <div class="pt-sub">A reviewer, human or agent, has to remember them.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Then they become checks</div>
+          <div class="pt-sub">A lint rule, a test or a hook never forgets.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">So the prose gets shorter</div>
+          <div class="pt-sub">CODING_STANDARDS.md keeps only what needs judgement.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Which rules in CODING_STANDARDS.md, or problems you just found, could a tool catch every time? Pick the most useful one and turn it into a ruff rule, a test or a hook. Show that it fails on a bad example, then delete that rule from CODING_STANDARDS.md.">
+        <div class="prompt-label">After the review</div>
+        <div class="prompt-text">Which rules in CODING_STANDARDS.md, or problems you just found, could a tool catch every time? Pick the most useful one and turn it into a ruff rule, a test or a hook. Show that it fails on a bad example, then delete that rule from CODING_STANDARDS.md.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Every review makes the next one smaller</div>
+  </div>
+</section>
+
+
+<section id="s13" class="slide dark" aria-label="Questions">
+  <div class="topline">
+    <div class="label r d1">Open floor</div>
+  </div>
+
+  <div class="questions-center">
+    <div class="q-big r d2">Q&amp;A</div>
+    <div class="q-sub r d3">
+      Which of the six would you try first in your own repo?
+    </div>
+    <div class="q-links r d4">
+      <div class="q-link"><div class="q-link-dot"></div><span>Slides and exercise: <a href="https://github.com/drejom/claude-workshop">github.com/drejom/claude-workshop</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Foundry setup: <a href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">docs/hirn-foundry-setup.md</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Claude Code docs: <a href="https://code.claude.com/docs">code.claude.com/docs</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Grill-me and friends: <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Worktrunk: <a href="https://worktrunk.dev">worktrunk.dev</a></span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     JAVASCRIPT — PRESENTATION CONTROLLER
+     ===================================================== -->
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Handles: keyboard nav, touch/swipe, scroll snap,
+   progress bar, navigation dots, slide counter,
+   and intersection-observer-based reveal animations.
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.current = 0;
+    this.total = this.slides.length;
+    this.isScrolling = false;
+
+    this.counter = document.getElementById('progress-counter');
+    this.navDots = document.getElementById('nav-dots');
+    this.topbarFilled = document.getElementById('topbar-filled');
+    this.topbarAccent = document.getElementById('topbar-accent');
+    this.topbarEmpty  = document.getElementById('topbar-empty');
+
+    this.init();
+  }
+
+  init() {
+    this.buildDots();
+    this.bindKeyboard();
+    this.bindTouch();
+    this.bindScroll();
+    this.bindWheel();
+    this.observeSlides();
+    this.update(0);
+  }
+
+  /* Build nav dots — one per slide */
+  buildDots() {
+    this.slides.forEach((slide, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot';
+      dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      dot.addEventListener('click', () => this.goTo(i));
+      this.navDots.appendChild(dot);
+    });
+  }
+
+  /* Update counter, dots, and topbar progress */
+  update(index) {
+    this.current = Math.max(0, Math.min(index, this.total - 1));
+    const n = this.current;
+    const t = this.total;
+
+    // Counter
+    this.counter.textContent =
+      String(n + 1).padStart(2, '0') + ' / ' + String(t).padStart(2, '0');
+
+    // Dots
+    this.navDots.querySelectorAll('.dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === n);
+    });
+
+    // Topbar: filled = proportion of completed slides, accent = current width hint
+    const pct = n / (t - 1);
+    this.topbarFilled.style.flex = String(pct * 0.92);
+    this.topbarAccent.style.flex = '0.08';
+    this.topbarEmpty.style.flex  = String((1 - pct) * 0.92);
+  }
+
+  /* Scroll to slide by index */
+  goTo(index) {
+    const target = this.slides[index];
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.update(index);
+  }
+
+  /* Keyboard navigation */
+  bindKeyboard() {
+    document.addEventListener('keydown', (e) => {
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case ' ':
+          e.preventDefault();
+          this.goTo(this.current + 1);
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+          e.preventDefault();
+          this.goTo(this.current - 1);
+          break;
+        case 'Home':
+          e.preventDefault();
+          this.goTo(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          this.goTo(this.total - 1);
+          break;
+      }
+    });
+  }
+
+  /* Touch / swipe support */
+  bindTouch() {
+    let startY = 0, startX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const dy = startY - e.changedTouches[0].clientY;
+      const dx = startX - e.changedTouches[0].clientX;
+
+      // Only respond to more vertical than horizontal swipe
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 40) {
+        this.goTo(dy > 0 ? this.current + 1 : this.current - 1);
+      }
+    }, { passive: true });
+  }
+
+  /* Wheel navigation with debounce */
+  bindWheel() {
+    let wheelTimeout = null;
+    document.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (wheelTimeout) return;
+      wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 800);
+      this.goTo(e.deltaY > 0 ? this.current + 1 : this.current - 1);
+    }, { passive: false });
+  }
+
+  /* Sync counter/dots when user scrolls manually */
+  bindScroll() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          const idx = this.slides.indexOf(entry.target);
+          if (idx !== -1) this.update(idx);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    this.slides.forEach(slide => observer.observe(slide));
+  }
+
+  /* Reveal animations via IntersectionObserver */
+  observeSlides() {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    this.slides.forEach(slide => revealObserver.observe(slide));
+  }
+}
+
+// Boot the presentation when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  new SlidePresentation();
+
+  /* ===========================================
+     CLICK-TO-COPY for prompt blocks
+     Clicking the block or the button copies data-prompt to clipboard.
+     =========================================== */
+  document.querySelectorAll('.prompt-block').forEach(block => {
+    const copyAction = () => {
+      const text = block.getAttribute('data-prompt');
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = block.querySelector('.copy-btn');
+        if (btn) {
+          btn.classList.add('copied');
+          setTimeout(() => btn.classList.remove('copied'), 1500);
+        }
+      });
+    };
+    block.addEventListener('click', (e) => {
+      if (e.target.closest('.copy-btn')) return; // handled below
+      copyAction();
+    });
+    const btn = block.querySelector('.copy-btn');
+    if (btn) btn.addEventListener('click', copyAction);
+  });
+});
+</script>
+</body>
+</html>
