@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code for HIRN / IIDP: working with an agent in the repo</title>
+<title>Claude Code workshops: Denis O'Meally</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,6 +204,10 @@ body {
   margin-top: 2px;
 }
 
+.deck-card { color: inherit; text-decoration: none; transition: border-color 0.2s; }
+.deck-card:hover, .deck-card:focus-visible { border-color: var(--red); }
+.deck-num { font-family: var(--font-mono); font-weight: 700; color: var(--red); text-align: center; }
+
 /* ===========================================
    RESOURCES
    =========================================== */
@@ -277,90 +281,55 @@ body {
 <div class="page">
 
   <!-- Hero -->
-  <div class="hero-label">Claude Code · HIRN / IIDP · City of Hope · 2026</div>
+  <div class="hero-label">Claude Code workshops · Denis O'Meally</div>
   <h1 class="hero-title">
-    <span class="light">Working with</span> <span class="accent">an agent</span><br>
-    <span class="light">in the repo</span>
+    <span class="light">Working with</span><br>
+    <span class="accent">Claude Code</span>
   </h1>
   <p class="hero-sub">
-    How I use Claude Code: a one-hour talk with live demos for the HIRN / IIDP developers.
-    Slides, and a guide to getting onto the HIRN Foundry resource.
+    Slides, exercises and setup notes from workshops on coding with an agent. Pick the one you came for.
   </p>
 
   <div class="rule"></div>
 
-  <!-- CTA -->
-  <div class="cta-section">
-    <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-      <a class="cta-link" href="slides/hirn.html">
-        <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
-        Slides
-      </a>
-      <a class="cta-link" href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">
-        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
-        Foundry setup guide
-      </a>
-    </div>
-    <div class="cta-sub">Slides: navigate with arrow keys, space, or scroll</div>
+  <!-- Workshops -->
+  <div class="section-label">Workshops</div>
+  <div class="checklist">
+    <a class="check-item deck-card" href="slides/hirn.html">
+      <div class="deck-num">1</div>
+      <div>
+        <div class="check-main">Six principles for working with an agent</div>
+        <div class="check-code">For developers who already use coding agents &middot; HIRN / IIDP, City of Hope &middot; Dec 2026</div>
+      </div>
+    </a>
+    <a class="check-item deck-card" href="slides/workshop.html">
+      <div class="deck-num">2</div>
+      <div>
+        <div class="check-main">Power features for research</div>
+        <div class="check-code">For researchers starting out with coding agents &middot; University of Canberra &middot; 2026</div>
+      </div>
+    </a>
   </div>
 
-  <!-- Get set up -->
-  <div class="section-label">Get set up</div>
-  <div class="checklist">
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Ask Julie for access to the HIRN Foundry resource</div>
-        <div class="check-code">Entra ID sign-in, or an API key</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Install Claude Code</div>
-        <div class="check-code">npm install -g @anthropic-ai/claude-code</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Point it at Foundry</div>
-        <div class="check-code">five settings, listed in the setup guide</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box"></div>
-      <div>
-        <div class="check-main">Verify it works</div>
-        <div class="check-code">claude &rarr; /status &rarr; Microsoft Foundry</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- The talk -->
-  <div class="section-label">The talk in three steps</div>
-  <div class="checklist">
-    <div class="check-item">
-      <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">1</div>
-      <div>
-        <div class="check-main">Before: decide what to build</div>
-        <div class="check-code">plan mode &middot; grill-me &middot; a written spec &middot; demo 1</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">2</div>
-      <div>
-        <div class="check-main">During: control what changes</div>
-        <div class="check-code">clean tree &middot; small commits &middot; a worktree per agent &middot; demo 2</div>
-      </div>
-    </div>
-    <div class="check-item">
-      <div class="check-box" style="border-color:var(--red); color:var(--red); font-family:var(--font-mono); font-size:0.65rem; font-weight:700;">3</div>
-      <div>
-        <div class="check-main">After: verify what lands</div>
-        <div class="check-code">review the diff &middot; tests &middot; CI &middot; pull request</div>
-      </div>
-    </div>
+  <!-- Materials -->
+  <div class="section-label">Exercises and guides</div>
+  <div class="resources">
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/tree/main/exercises/donor-api">
+      <span class="resource-dot"></span>
+      Donor API starter (six principles)
+    </a>
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">
+      <span class="resource-dot"></span>
+      Claude Code on HIRN Foundry: setup guide
+    </a>
+    <a class="resource-link" href="https://github.com/drejom/claude-workshop/tree/main/exercises/02-r-targets-pipeline">
+      <span class="resource-dot"></span>
+      R targets pipeline (power features)
+    </a>
+    <a class="resource-link" href="data/samples.csv">
+      <span class="resource-dot"></span>
+      Sample data CSV (power features)
+    </a>
   </div>
 
   <!-- Resources -->
@@ -392,23 +361,10 @@ body {
     </a>
   </div>
 
-  <!-- Earlier workshop -->
-  <div class="section-label">Earlier workshop</div>
-  <div class="resources">
-    <a class="resource-link" href="slides/workshop.html">
-      <span class="resource-dot"></span>
-      University of Canberra: Power Features for Research (slides)
-    </a>
-    <a class="resource-link" href="https://github.com/drejom/claude-workshop/tree/uc-canberra">
-      <span class="resource-dot"></span>
-      The Canberra site as it was (uc-canberra branch)
-    </a>
-  </div>
-
 </div>
 
 <div class="footer">
-  <div class="footer-text">Denis O'Meally &middot; HIRN / IIDP &middot; 2026</div>
+  <div class="footer-text">Denis O'Meally &middot; 2026</div>
 </div>
 
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Working with an agent in the repo: Claude Code for HIRN / IIDP</title>
+<title>Six principles for working with an agent: Claude Code for HIRN / IIDP</title>
 
 <!-- Fonts: Space Grotesk (display/body) + Space Mono (code/labels) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1111,6 +1111,10 @@ body {
   border-radius: 8px;
 }
 
+/* Points without a number column */
+.pts.plain li { display: block; }
+.pts.plain .pt-main { font-weight: 500; font-size: var(--size-small); line-height: 1.35; }
+
 /* Links on the closing slide */
 .q-link a { color: inherit; text-decoration: none; }
 .q-link a:hover { color: var(--red); }
@@ -1130,31 +1134,26 @@ body {
   <div class="topbar-seg accent" id="topbar-accent" style="flex:0.08"></div>
   <div class="topbar-seg empty"  id="topbar-empty"  style="flex:1"></div>
 </div>
-<div id="progress-counter" aria-live="polite">01 / 12</div>
+<div id="progress-counter" aria-live="polite">01 / 13</div>
 <nav id="nav-dots" aria-label="Slide navigation"></nav>
 <div id="keyboard-hint" aria-hidden="true">← → Space</div>
 
 
-<!-- =====================================================
-     SLIDE 1 — TITLE
-     ===================================================== -->
-<section class="slide slide-title" id="s1" aria-label="Title slide">
+<section id="s1" class="slide slide-title" aria-label="Title slide">
   <div class="topline r d1">
     <div class="label">Claude Code &nbsp;·&nbsp; HIRN / IIDP &nbsp;·&nbsp; City of Hope &nbsp;·&nbsp; December 2026</div>
   </div>
 
   <div class="title-main">
     <div class="hero-text r d2">
-      <span class="light">Working with</span><br>
-      <span class="red-word">an agent</span><br>
-      <span class="light">in the repo</span>
+      <span class="light">Six principles</span><br>
+      <span class="light">for</span> <span class="red-word">working with</span><br>
+      <span class="red-word">an agent</span>
     </div>
     <div class="title-byline r d3">
       <span class="byline-item">Denis O'Meally</span>
       <span class="byline-sep">·</span>
-      <span class="byline-item">How I use Claude Code</span>
-      <span class="byline-sep">·</span>
-      <span class="byline-item">Talk with live demos</span>
+      <span class="byline-item">A short workshop with one worked exercise</span>
     </div>
   </div>
 
@@ -1162,177 +1161,234 @@ body {
 </section>
 
 
-<!-- =====================================================
-     SLIDE 2 — AN AGENT IN YOUR REPO
-     ===================================================== -->
-<section class="slide" id="s2" aria-label="An agent in your repo">
+<section id="s2" class="slide" aria-label="The big idea">
   <div class="topline">
-    <div class="label r d1">Why and how I work</div>
+    <div class="label r d1">The big idea</div>
   </div>
 
   <h2 class="h2 r d2">
-    Not a chat window.<br>
-    <span class="red">An agent working in your repo.</span>
+    The agent is only as good as<br>
+    <span class="red">the context and guardrails you give it.</span>
   </h2>
 
   <div class="pain-split">
     <div class="pain-col">
-      <h3 class="before-head r d3">Chat window</h3>
-      <ul class="pain-list r d4">
-        <li data-mark="→">You paste code in and copy code out</li>
-        <li data-mark="→">It sees only what you paste</li>
-        <li data-mark="→">You run it and report the error back</li>
+      <h3 class="after-head r d3">Context: what it knows</h3>
+      <ul class="pain-list after r d4">
+        <li data-mark="→">A spec you agreed on before any code</li>
+        <li data-mark="→">Rules and skills that outlast the session</li>
+        <li data-mark="→">A clean session for each task</li>
       </ul>
     </div>
     <div class="pain-col">
-      <h3 class="after-head r d5">Claude Code</h3>
+      <h3 class="after-head r d5">Guardrails: what it can't get past</h3>
       <ul class="pain-list after r d6">
-        <li data-mark="✓">Reads the repo, the schema and the git history</li>
-        <li data-mark="✓">Runs the commands: tests, linters, migrations, git</li>
-        <li data-mark="✓">Edits the files and shows you the diff</li>
+        <li data-mark="→">Tests, types and linters it has to pass</li>
+        <li data-mark="→">Hooks that run whether or not it remembers</li>
+        <li data-mark="→">A reviewer that didn't write the code</li>
       </ul>
     </div>
   </div>
 
-  <div class="chips r d7">
-    <span class="chip">add an HbA1c filter to the donor API</span>
-    <span class="chip">write the migration and its rollback</span>
-    <span class="chip">why is this query slow?</span>
-    <span class="chip">explain this stored procedure</span>
-  </div>
-
-  <div class="bottomline r d8">
-    <div class="dot-red"></div>
-    <div class="label">My job moves from typing to deciding and reviewing</div>
-  </div>
 </section>
 
 
-<!-- =====================================================
-     SLIDE 3 — PRINCIPLES
-     ===================================================== -->
-<section class="slide dark" id="s3" aria-label="What matters when you code with an agent">
+<section id="s3" class="slide dark" aria-label="Step zero: own your access">
   <div class="topline">
-    <div class="label red r d1">What matters when you code with an agent</div>
-  </div>
-
-  <div class="stage-grid">
-    <div class="stage r d2">
-      <div>
-        <div class="stage-when">Before</div>
-        <div class="stage-verb">Decide</div>
-      </div>
-      <ul class="pts">
-        <li data-n="1">
-          <div>
-            <div class="pt-main">Plan before code</div>
-            <div class="pt-sub">Agree on the change before any file is touched</div>
-          </div>
-        </li>
-        <li data-n="2">
-          <div>
-            <div class="pt-main">Use the library</div>
-            <div class="pt-sub">Have it read the real docs, not recall them</div>
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    <div class="stage r d4">
-      <div>
-        <div class="stage-when">During</div>
-        <div class="stage-verb">Control</div>
-      </div>
-      <ul class="pts">
-        <li data-n="3">
-          <div>
-            <div class="pt-main">Git is the control layer</div>
-            <div class="pt-sub">Clean tree to start, small commits as save points</div>
-          </div>
-        </li>
-        <li data-n="4">
-          <div>
-            <div class="pt-main">One agent, one worktree</div>
-            <div class="pt-sub">Parallel work never shares a checkout</div>
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    <div class="stage r d6">
-      <div>
-        <div class="stage-when">After</div>
-        <div class="stage-verb">Verify</div>
-      </div>
-      <ul class="pts">
-        <li data-n="5">
-          <div>
-            <div class="pt-main">Review the diff, not the transcript</div>
-            <div class="pt-sub">The diff is what ships</div>
-          </div>
-        </li>
-        <li data-n="6">
-          <div>
-            <div class="pt-main">Tests, CI and the PR are the gate</div>
-            <div class="pt-sub">The same bar as a colleague's code</div>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="bottomline r d8">
-    <div class="dot-red"></div>
-    <div class="label">Write the rules down in CLAUDE.md so they hold in every session</div>
-  </div>
-</section>
-
-
-<!-- =====================================================
-     SLIDE 4 — BEFORE: DECIDE WHAT TO BUILD
-     ===================================================== -->
-<section class="slide alt" id="s4" aria-label="Before: decide what to build">
-  <div class="topline">
-    <div class="label r d1">Before &nbsp;·&nbsp; Decide what to build</div>
+    <div class="label red r d1">Step zero &nbsp;·&nbsp; Own your access</div>
   </div>
 
   <h2 class="h2 r d2">
-    Agree on the change<br>
-    <span class="red">before any file is touched.</span>
+    Run Claude Code through<br>
+    <span class="red">your group's own Microsoft Foundry.</span>
   </h2>
 
-  <div class="cols">
+  <div class="stage-grid">
+    <div class="stage r d3">
+      <div class="stage-verb">Why</div>
+      <ul class="pts plain">
+        <li><div class="pt-main">One bill, on the group's subscription</div></li>
+        <li><div class="pt-main">Work sign-in, no personal accounts</div></li>
+        <li><div class="pt-main">The group chooses where prompts are processed</div></li>
+      </ul>
+    </div>
+    <div class="stage r d4">
+      <div class="stage-verb">What</div>
+      <ul class="pts plain">
+        <li><div class="pt-main">A Foundry resource with a deployment for each Claude model</div></li>
+        <li><div class="pt-main">A few settings that point Claude Code at it</div></li>
+      </ul>
+    </div>
+    <div class="stage r d5">
+      <div class="stage-verb">How</div>
+      <ul class="pts plain">
+        <li><div class="pt-main">Access is set up through your group's Azure admin</div></li>
+        <li><div class="pt-main">Ask which hosting option you're on. "Hosted on Azure" keeps prompts on Azure; the other may not</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Anthropic is the data processor either way. Agree which data are allowed first</div>
+  </div>
+</section>
+
+
+<section id="s4" class="slide" aria-label="The six principles">
+  <div class="topline">
+    <div class="label r d1">Six principles</div>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feat-card r d2">
+      <div class="feat-num">1</div>
+      <div class="feat-content">
+        <div class="feat-name">Plan first</div>
+        <div class="feat-one-liner">Let it question you, then write a spec. Look for a library before writing code.</div>
+      </div>
+    </div>
+    <div class="feat-card r d3">
+      <div class="feat-num">2</div>
+      <div class="feat-content">
+        <div class="feat-name">Keep context around</div>
+        <div class="feat-one-liner">CLAUDE.md and skills, so you never explain the same thing twice.</div>
+      </div>
+    </div>
+    <div class="feat-card r d4">
+      <div class="feat-num">3</div>
+      <div class="feat-content">
+        <div class="feat-name">Make it deterministic</div>
+        <div class="feat-one-liner">If a script can do it, it shouldn't be a prompt.</div>
+      </div>
+    </div>
+    <div class="feat-card r d5">
+      <div class="feat-num">4</div>
+      <div class="feat-content">
+        <div class="feat-name">Keep sessions clean</div>
+        <div class="feat-one-liner">One task, one session, one worktree.</div>
+      </div>
+    </div>
+    <div class="feat-card r d6">
+      <div class="feat-num">5</div>
+      <div class="feat-content">
+        <div class="feat-name">Review with a fresh agent</div>
+        <div class="feat-one-liner">New session, the diff, and your standards. Nothing else.</div>
+      </div>
+    </div>
+    <div class="feat-card r d7">
+      <div class="feat-num">6</div>
+      <div class="feat-content">
+        <div class="feat-name">Close the loop</div>
+        <div class="feat-one-liner">What review keeps finding becomes a lint rule, a test or a hook.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Each one is a step in the exercise</div>
+  </div>
+</section>
+
+
+<section id="s5" class="slide dark demo" aria-label="The exercise">
+  <div class="topline">
+    <div class="label red r d1">The exercise</div>
+  </div>
+
+  <div class="demo-grid">
+    <div>
+      <div class="demo-big r d2">A donor API<br>with <span class="red">one gap.</span></div>
+      <ul class="demo-points r d3">
+        <li>120 synthetic islet donors: a CSV, loaded into SQLite</li>
+        <li>A small FastAPI app that can list them and fetch one</li>
+        <li>The task: filter donors by age, and show the results on a page</li>
+        <li>Follow along, or watch and take the prompts home</li>
+      </ul>
+    </div>
+
+    <div class="demo-side r d4">
+      <div class="prompt-block big" data-prompt="cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
+git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m &quot;Starter&quot;
+uv run load.py &amp;&amp; uv run pytest -q
+claude plugin install mattpocock-skills@claude-plugins-official">
+        <div class="prompt-label">Set up, from the claude-workshop repo &middot; click to copy</div>
+        <div class="prompt-text">cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
+git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m "Starter"
+uv run load.py &amp;&amp; uv run pytest -q
+claude plugin install mattpocock-skills@claude-plugins-official</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="claude">
+        <div class="prompt-label">Then start Claude Code in ~/donor-api</div>
+        <div class="prompt-text">claude</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Needs git, uv and Claude Code &nbsp;·&nbsp; github.com/drejom/claude-workshop</div>
+  </div>
+</section>
+
+
+<section id="s6" class="slide alt" aria-label="Principle 1: Plan first">
+  <div class="topline">
+    <div class="label r d1">Principle 1 &nbsp;·&nbsp; Plan first</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Say what you want, vaguely.<br>
+    <span class="red">Let it find the gaps.</span>
+  </h2>
+
+  <div class="cols wide-right">
     <ul class="pts">
-      <li class="r d3" data-n="1">
-        <div>
-          <div class="pt-main">Plan mode</div>
-          <div class="pt-sub">Claude reads the code and proposes. Nothing is edited. <code>Shift+Tab</code></div>
-        </div>
-      </li>
-      <li class="r d4" data-n="2">
+      <li class="r d3" data-n="→">
         <div>
           <div class="pt-main">Grill</div>
-          <div class="pt-sub">It questions you, one decision at a time, until the plan has no gaps. <code>/grill-me</code></div>
+          <div class="pt-sub">It reads the code and the data, then asks questions in rounds, each with a recommended answer.</div>
         </div>
       </li>
-      <li class="r d5" data-n="3">
+      <li class="r d4" data-n="→">
         <div>
-          <div class="pt-main">Spec</div>
-          <div class="pt-sub">The answers, written to a file. The next session works from the file, not the chat.</div>
+          <div class="pt-main">Libraries before custom code</div>
+          <div class="pt-sub">It looks for a maintained package and reads the source, not its memory.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">Write the spec</div>
+          <div class="pt-sub">The next session works from the file, not from this chat.</div>
         </div>
       </li>
     </ul>
-
-    <div class="r d6">
-      <div class="code-block"><span class="c"># CLAUDE.md</span>
-<span class="hl">## Libraries</span>
-- Use a maintained library before
-  writing custom code.
-- Read its real docs or source for the
-  installed version first. Do not work
-  from memory.
-- New dependency: say why in the PR.</div>
-      <div class="code-caption">The rule lives in the repo, so every session starts with it</div>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="/mattpocock-skills:grill-me I want people to be able to filter donors by age and see the results on a page. Look at the code and the data first. Don&#x27;t write any code yet.">
+        <div class="prompt-label">First</div>
+        <div class="prompt-text">/mattpocock-skills:grill-me I want people to be able to filter donors by age and see the results on a page. Look at the code and the data first. Don't write any code yet.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="Write what we agreed to docs/specs/age-filter.md: the decisions and why, what is out of scope, and how we will test it.">
+        <div class="prompt-label">When you agree</div>
+        <div class="prompt-text">Write what we agreed to docs/specs/age-filter.md: the decisions and why, what is out of scope, and how we will test it.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1343,343 +1399,327 @@ body {
 </section>
 
 
-<!-- =====================================================
-     SLIDE 5 — DEMO 1: PLAN, THEN GRILL
-     ===================================================== -->
-<section class="slide dark demo" id="s5" aria-label="Demo 1: plan, then grill">
-  <div class="demo-grid">
-    <div>
-      <div class="demo-kicker r d1">Demo 1 &nbsp;·&nbsp; 10 min</div>
-      <div class="demo-big r d2">Plan,<br>then <span class="red">grill.</span></div>
-      <ul class="demo-points r d3">
-        <li>One small change: CSV export for a table in the PanKbase Workbench</li>
-        <li>It reads the endpoint first, then asks one decision at a time</li>
-        <li>A library over hand-rolled CSV, checked against the real docs</li>
-        <li>It ends in a spec, not code</li>
-      </ul>
-    </div>
-
-    <div class="demo-side r d4">
-      <div class="prompt-block big" data-prompt="/grill-me I want to add a CSV export to the Workbench source-fields table (GET /dashboard/sources/{source}/fields). Don't write code yet. Read how the endpoint and FieldRow are defined, and read the real docs for any library you propose instead of hand-rolling CSV. Grill me one decision at a time, then write the outcome up as a spec.">
-        <div class="prompt-label">Shift+Tab into plan mode, then paste &middot; click to copy</div>
-        <div class="prompt-text">/grill-me I want to add a CSV export to the Workbench source-fields table (GET /dashboard/sources/{source}/fields). Don't write code yet. Read how the endpoint and FieldRow are defined, and read the real docs for any library you propose instead of hand-rolling CSV. Grill me one decision at a time, then write the outcome up as a spec.</div>
-        <button class="copy-btn" aria-label="Copy prompt">
-          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- =====================================================
-     SLIDE 6 — GIT IS THE CONTROL LAYER
-     ===================================================== -->
-<section class="slide" id="s6" aria-label="Git is the control layer">
+<section id="s7" class="slide dark" aria-label="What the grilling should surface">
   <div class="topline">
-    <div class="label r d1">During and after &nbsp;·&nbsp; Git is the control layer</div>
+    <div class="label red r d1">Principle 1 &nbsp;·&nbsp; What the grilling should surface</div>
   </div>
+
+  <h2 class="h2 r d2">
+    The prompt left these out.<br>
+    <span class="red">The questions should bring them back.</span>
+  </h2>
 
   <div class="feature-grid">
-    <div class="feat-card r d2">
-      <div class="feat-num">1</div>
-      <div class="feat-content">
-        <div class="feat-name">A clean tree is the checkpoint</div>
-        <div class="feat-one-liner">Start each task clean. Everything after that is the agent's work.</div>
-        <div class="feat-tag">git status</div>
-      </div>
-    </div>
     <div class="feat-card r d3">
-      <div class="feat-num">2</div>
+      <div class="feat-num">?</div>
       <div class="feat-content">
-        <div class="feat-name">Small commits are save points</div>
-        <div class="feat-one-liner">One step, one commit. A wrong turn costs one reset.</div>
-        <div class="feat-tag">git commit · git reset</div>
+        <div class="feat-name">Some ages are blank</div>
+        <div class="feat-one-liner">Three donors have none. Hide them, or show them separately?</div>
       </div>
     </div>
     <div class="feat-card r d4">
-      <div class="feat-num">3</div>
+      <div class="feat-num">?</div>
       <div class="feat-content">
-        <div class="feat-name">Review the diff, not the transcript</div>
-        <div class="feat-one-liner">The chat is not what ships. The diff is.</div>
-        <div class="feat-tag">git diff main...</div>
+        <div class="feat-name">Some ages are "90+"</div>
+        <div class="feat-one-liner">Does a search for 85 to 95 include them?</div>
       </div>
     </div>
     <div class="feat-card r d5">
-      <div class="feat-num">4</div>
+      <div class="feat-num">?</div>
       <div class="feat-content">
-        <div class="feat-name">A branch or worktree per agent</div>
-        <div class="feat-one-liner">Parallel agents never share a checkout.</div>
-        <div class="feat-tag">git worktree · wt</div>
+        <div class="feat-name">Some ages are in months</div>
+        <div class="feat-one-liner">Is "8 mo" a 0? What does the page display?</div>
       </div>
     </div>
     <div class="feat-card r d6">
-      <div class="feat-num">5</div>
+      <div class="feat-num">?</div>
       <div class="feat-content">
-        <div class="feat-name">Log and blame are context</div>
-        <div class="feat-one-liner">Claude reads the history to learn why the code is the way it is.</div>
-        <div class="feat-tag">git log · git blame</div>
+        <div class="feat-name">Age is stored as text</div>
+        <div class="feat-one-liner">So "9" sorts after "20". Fix it at load, or in the query?</div>
       </div>
     </div>
     <div class="feat-card r d7">
-      <div class="feat-num">6</div>
+      <div class="feat-num">?</div>
       <div class="feat-content">
-        <div class="feat-name">PRs and CI are the gate</div>
-        <div class="feat-one-liner">Nothing merges on the agent's say-so.</div>
-        <div class="feat-tag">gh pr create</div>
+        <div class="feat-name">The edges of the range</div>
+        <div class="feat-one-liner">Inclusive? One end open? What if the minimum is above the maximum?</div>
+      </div>
+    </div>
+    <div class="feat-card r d8">
+      <div class="feat-num">?</div>
+      <div class="feat-content">
+        <div class="feat-name">How the page is built</div>
+        <div class="feat-one-liner">A template library or hand-written HTML? All rows, or pages of them?</div>
       </div>
     </div>
   </div>
 
-  <div class="bottomline r d8">
+  <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">spec → GitHub issues → gh → branch → PR → CI → review</div>
+    <div class="label">If it doesn't ask, you raise it. Your domain knowledge gets in here</div>
   </div>
 </section>
 
 
-<!-- =====================================================
-     SLIDE 7 — DEMO 2: WORKTRUNK
-     ===================================================== -->
-<section class="slide dark demo" id="s7" aria-label="Demo 2: two agents, two worktrees">
-  <div class="demo-grid">
-    <div>
-      <div class="demo-kicker r d1">Demo 2 &nbsp;·&nbsp; 10 min &nbsp;·&nbsp; Worktrunk</div>
-      <div class="demo-big r d2">Two agents,<br><span class="red">two worktrees.</span></div>
-      <ul class="demo-points r d3">
-        <li>Two changes that touch different files</li>
-        <li>Each agent gets its own branch and directory</li>
-        <li><code>wt list</code> shows both; each diff is reviewed on its own</li>
-        <li>Landing is still a PR through CI</li>
-      </ul>
-    </div>
-
-    <div class="demo-side r d4">
-      <div class="prompt-block big" data-prompt="wt switch --create csv-export -x claude -- 'Add a CSV export to GET /dashboard/sources/{source}/fields. Use the stdlib csv module with StreamingResponse. Write the tests first.'">
-        <div class="prompt-label">Terminal 1</div>
-        <div class="prompt-text">wt switch --create csv-export -x claude -- 'Add a CSV export to GET /dashboard/sources/{source}/fields. Use the stdlib csv module with StreamingResponse. Write the tests first.'</div>
-        <button class="copy-btn" aria-label="Copy command">
-          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-
-      <div class="prompt-block big" data-prompt="wt switch --create filter-model -x claude -- 'Replace the hand-rolled checks in DatasetFilter.parse with a Pydantic model. Keep the behaviour identical; the existing tests must pass.'">
-        <div class="prompt-label">Terminal 2</div>
-        <div class="prompt-text">wt switch --create filter-model -x claude -- 'Replace the hand-rolled checks in DatasetFilter.parse with a Pydantic model. Keep the behaviour identical; the existing tests must pass.'</div>
-        <button class="copy-btn" aria-label="Copy command">
-          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-
-      <div class="prompt-block big" data-prompt="wt list">
-        <div class="prompt-label">Then</div>
-        <div class="prompt-text">wt list</div>
-        <button class="copy-btn" aria-label="Copy command">
-          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- =====================================================
-     SLIDE 8 — MAKING IT A TEAM TOOL
-     ===================================================== -->
-<section class="slide alt" id="s8" aria-label="Making it a team tool">
+<section id="s8" class="slide" aria-label="Principle 2: Keep context around">
   <div class="topline">
-    <div class="label r d1">Making it a team tool</div>
+    <div class="label r d1">Principle 2 &nbsp;·&nbsp; Keep context around</div>
   </div>
 
   <h2 class="h2 r d2">
-    The team's rules live in the repo,<br>
-    <span class="red">not in each person's prompts.</span>
+    Say it once.<br>
+    <span class="red">Put it where every session reads it.</span>
   </h2>
 
-  <div class="feature-grid two-rows">
-    <div class="feat-card r d3">
-      <div class="feat-num">A</div>
-      <div class="feat-content">
-        <div class="feat-name">A shared CLAUDE.md</div>
-        <div class="feat-one-liner">Stack, style, the test command, what not to touch. Checked in and reviewed like code.</div>
-        <div class="feat-tag">./CLAUDE.md</div>
-      </div>
-    </div>
-    <div class="feat-card r d4">
-      <div class="feat-num">B</div>
-      <div class="feat-content">
-        <div class="feat-name">Hooks</div>
-        <div class="feat-one-liner">Format, lint and tests run after every edit. The agent sees the failure and fixes it.</div>
-        <div class="feat-tag">PostToolUse · pre-commit</div>
-      </div>
-    </div>
-    <div class="feat-card r d5">
-      <div class="feat-num">C</div>
-      <div class="feat-content">
-        <div class="feat-name">Browser checks</div>
-        <div class="feat-one-liner">For front-end changes, Claude drives a real browser and looks at the page it changed.</div>
-        <div class="feat-tag">Playwright MCP</div>
-      </div>
-    </div>
-    <div class="feat-card r d6">
-      <div class="feat-num">D</div>
-      <div class="feat-content">
-        <div class="feat-name">AI review on every PR</div>
-        <div class="feat-one-liner">A second agent reviews the PR before a person does. The person still decides.</div>
-        <div class="feat-tag">runs in CI</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- =====================================================
-     SLIDE 9 — MCP AND GUARDRAILS
-     ===================================================== -->
-<section class="slide" id="s9" aria-label="MCP and guardrails">
-  <div class="topline">
-    <div class="label r d1">MCP servers and guardrails</div>
-  </div>
-
-  <h2 class="h2 r d2">
-    Let it explore the schema.<br>
-    <span class="red">Don't hand it the database.</span>
-  </h2>
-
-  <div class="cols">
-    <div class="r d3">
-      <div class="code-block"><span class="c"># PanKbase "iidp" MCP server, synthetic fixture</span>
-<span class="hl">describe_dataset</span>({ "dataset": "donors" })
-
-{ "dataset": "donors",
-  "description": "Synthetic IIDP donor fixture.",
-  "fields": [
-    { "name": "donor_id", "primary_key": true, … },
-    { "name": "hba1c", "unit": "%",
-      "code": "LOINC 4548-4", … } ] }</div>
-      <div class="code-caption">Output abridged. The table has 10 columns; the owner's policy exposes two.</div>
-    </div>
-
+  <div class="cols wide-right">
     <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">CLAUDE.md</div>
+          <div class="pt-sub">Commands, stack and rules. Short, checked in, and reviewed like code.</div>
+        </div>
+      </li>
       <li class="r d4" data-n="→">
         <div>
-          <div class="pt-main">Decide which data can reach the model</div>
-          <div class="pt-sub">Schemas and synthetic fixtures by default. Donor-level rows only where policy says so.</div>
+          <div class="pt-main">Skills</div>
+          <div class="pt-sub">How to do a job, loaded only when it's needed. Grill-me is one.</div>
         </div>
       </li>
       <li class="r d5" data-n="→">
         <div>
-          <div class="pt-main">Read-only database credentials</div>
-          <div class="pt-sub">The agent's login can SELECT and nothing else.</div>
-        </div>
-      </li>
-      <li class="r d6" data-n="→">
-        <div>
-          <div class="pt-main">A person reviews every diff</div>
-          <div class="pt-sub">Small changes included.</div>
+          <div class="pt-main">Specs</div>
+          <div class="pt-sub">What you decided for one feature.</div>
         </div>
       </li>
     </ul>
-  </div>
-
-  <div class="bottomline r d7">
-    <div class="dot-red"></div>
-    <div class="label">An MCP server gives Claude tools you define: list, describe, sample</div>
-  </div>
-</section>
-
-
-<!-- =====================================================
-     SLIDE 10 — FOUNDRY CATALOG
-     ===================================================== -->
-<section class="slide dark" id="s10" aria-label="Models available in Microsoft Foundry">
-  <div class="topline">
-    <div class="label red r d1">Access &nbsp;·&nbsp; Microsoft Foundry in the HIRN Azure subscription</div>
-  </div>
-
-  <h2 class="h2 r d2">
-    Lots of models are available.
-    <span class="red">Claude Code uses three.</span>
-  </h2>
-
-  <div class="shot r-scale d3">
-    <img src="img/foundry-models.png" alt="Microsoft Foundry catalog showing featured models from Anthropic, OpenAI, Microsoft, xAI, DeepSeek and others">
-  </div>
-
-  <div class="bottomline r d4">
-    <div class="dot-red"></div>
-    <div class="label">Microsoft Foundry catalog &nbsp;·&nbsp; 11 December 2026</div>
-  </div>
-</section>
-
-
-<!-- =====================================================
-     SLIDE 11 — GETTING ON
-     ===================================================== -->
-<section class="slide alt" id="s11" aria-label="Getting onto HIRN Foundry">
-  <div class="topline">
-    <div class="label r d1">Getting on &nbsp;·&nbsp; HIRN Foundry</div>
-  </div>
-
-  <div class="cols wide-right">
-    <ul class="pts">
-      <li class="r d2" data-n="1">
-        <div>
-          <div class="pt-main">Ask Julie for access</div>
-          <div class="pt-sub">She has set up a Foundry resource for the team. Sign in with Entra ID, or use a key.</div>
-        </div>
-      </li>
-      <li class="r d3" data-n="2">
-        <div>
-          <div class="pt-main">Install Claude Code</div>
-          <div class="pt-sub"><code>npm install -g @anthropic-ai/claude-code</code></div>
-        </div>
-      </li>
-      <li class="r d4" data-n="3">
-        <div>
-          <div class="pt-main">Set five variables</div>
-          <div class="pt-sub">In your shell profile or <code>~/.claude/settings.json</code></div>
-        </div>
-      </li>
-      <li class="r d5" data-n="4">
-        <div>
-          <div class="pt-main">Run <code>claude</code>, then <code>/status</code></div>
-          <div class="pt-sub">The provider line should read Microsoft Foundry.</div>
-        </div>
-      </li>
-    </ul>
-
-    <div class="r d6">
-      <div class="code-block">export CLAUDE_CODE_USE_FOUNDRY=1
-export ANTHROPIC_FOUNDRY_RESOURCE=<span class="todo">[TODO: resource name from Julie]</span>
-
-<span class="c"># hard problems and planning</span>
-export ANTHROPIC_DEFAULT_OPUS_MODEL=<span class="hl">'claude-opus-5-5'</span>
-<span class="c"># everyday work</span>
-export ANTHROPIC_DEFAULT_SONNET_MODEL=<span class="hl">'claude-sonnet-5-5'</span>
-<span class="c"># small background tasks</span>
-export ANTHROPIC_DEFAULT_HAIKU_MODEL=<span class="hl">'claude-haiku-5-5'</span>
-
-az login   <span class="c"># Entra ID; or set ANTHROPIC_FOUNDRY_API_KEY</span></div>
-      <div class="code-caption">Each model variable is set to the deployment name in the resource</div>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Which of the decisions we just made apply beyond this feature? Suggest at most three lines for CLAUDE.md, and wait for my OK before you edit it.">
+        <div class="prompt-label">Same session</div>
+        <div class="prompt-text">Which of the decisions we just made apply beyond this feature? Suggest at most three lines for CLAUDE.md, and wait for my OK before you edit it.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
   <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">Billed to the HIRN subscription &nbsp;·&nbsp; Full steps: docs/hirn-foundry-setup.md</div>
+    <div class="label">If you have typed it twice, write it down</div>
   </div>
 </section>
 
 
-<!-- =====================================================
-     SLIDE 12 — QUESTIONS
-     ===================================================== -->
-<section class="slide dark" id="s12" aria-label="Questions">
+<section id="s9" class="slide alt" aria-label="Principle 3: Make it deterministic">
+  <div class="topline">
+    <div class="label r d1">Principle 3 &nbsp;·&nbsp; Make it deterministic</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    If a script can do it,<br>
+    <span class="red">it shouldn't be a prompt.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Give it a way to check itself</div>
+          <div class="pt-sub">Tests, a type checker, a linter, or a short script it can run.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Hooks run every time</div>
+          <div class="pt-sub">A rule in CLAUDE.md is a request. A hook always runs.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Add a PostToolUse hook for Edit and Write that runs ruff and the tests. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.">
+        <div class="prompt-label">Same session</div>
+        <div class="prompt-text">Add a PostToolUse hook for Edit and Write that runs ruff and the tests. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="code-block"><span class="c"># .claude/hooks/check.sh, run after every edit</span>
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+out=$(uv run ruff check . 2>&amp;1 \
+  &amp;&amp; uv run pytest -q 2>&amp;1) &amp;&amp; exit 0
+echo "$out" >&amp;2
+<span class="hl">exit 2</span>   <span class="c"># Claude sees the failure</span></div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Ask for the script once, not for the behaviour every time</div>
+  </div>
+</section>
+
+
+<section id="s10" class="slide" aria-label="Principle 4: Keep sessions clean">
+  <div class="topline">
+    <div class="label r d1">Principle 4 &nbsp;·&nbsp; Keep sessions clean</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    One task, one session,<br>
+    <span class="red">one worktree.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Long sessions drift</div>
+          <div class="pt-sub">Early instructions fade. Finish the task, then start fresh.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">The spec carries over</div>
+          <div class="pt-sub">A new session needs the file, not the conversation.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">Worktrunk</div>
+          <div class="pt-sub">Each agent gets its own branch and folder, so several can run at once.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="git add -A &amp;&amp; git commit -m &quot;Age filter spec, rules and check hook&quot;">
+        <div class="prompt-label">In the terminal: commit the groundwork</div>
+        <div class="prompt-text">git add -A &amp;&amp; git commit -m "Age filter spec, rules and check hook"</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="wt switch -c age-filter -x claude -- &#x27;Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.&#x27;">
+        <div class="prompt-label">Then build in a new worktree</div>
+        <div class="prompt-text">wt switch -c age-filter -x claude -- 'Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.'</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">worktrunk.dev &nbsp;·&nbsp; Without it: git worktree add, then claude</div>
+  </div>
+</section>
+
+
+<section id="s11" class="slide alt" aria-label="Principle 5: Review with a fresh agent">
+  <div class="topline">
+    <div class="label r d1">Principle 5 &nbsp;·&nbsp; Review with a fresh agent</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    The session that wrote it<br>
+    <span class="red">shouldn't be the one to check it.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Start a new session</div>
+          <div class="pt-sub">It sees the code as it is, not the reasons it was written that way.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Give it your standards</div>
+          <div class="pt-sub">One markdown file, or a link to the published standard you follow.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">A person still decides</div>
+          <div class="pt-sub">Read the diff yourself before it merges.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Review everything on this branch that is not on main, including uncommitted changes. Check how it is written against CODING_STANDARDS.md, and what it does against docs/specs/age-filter.md. List problems by severity, with file and line. Do not fix anything.">
+        <div class="prompt-label">In the same worktree, after /clear</div>
+        <div class="prompt-text">Review everything on this branch that is not on main, including uncommitted changes. Check how it is written against CODING_STANDARDS.md, and what it does against docs/specs/age-filter.md. List problems by severity, with file and line. Do not fix anything.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Anyone can do this tomorrow: a new session, a diff and a standards file</div>
+  </div>
+</section>
+
+
+<section id="s12" class="slide" aria-label="Principle 6: Close the loop">
+  <div class="topline">
+    <div class="label r d1">Principle 6 &nbsp;·&nbsp; Close the loop</div>
+  </div>
+
+  <h2 class="h2 r d2">
+    Found it twice?<br>
+    <span class="red">Make a tool find it next time.</span>
+  </h2>
+
+  <div class="cols wide-right">
+    <ul class="pts">
+      <li class="r d3" data-n="→">
+        <div>
+          <div class="pt-main">Standards start as prose</div>
+          <div class="pt-sub">A reviewer, human or agent, has to remember them.</div>
+        </div>
+      </li>
+      <li class="r d4" data-n="→">
+        <div>
+          <div class="pt-main">Then they become checks</div>
+          <div class="pt-sub">A lint rule, a test or a hook never forgets.</div>
+        </div>
+      </li>
+      <li class="r d5" data-n="→">
+        <div>
+          <div class="pt-main">So the prose gets shorter</div>
+          <div class="pt-sub">CODING_STANDARDS.md keeps only what needs judgement.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="demo-side r d6">
+      <div class="prompt-block big" data-prompt="Which rules in CODING_STANDARDS.md, or problems you just found, could a tool catch every time? Pick the most useful one and turn it into a ruff rule, a test or a hook. Show that it fails on a bad example, then delete that rule from CODING_STANDARDS.md.">
+        <div class="prompt-label">After the review</div>
+        <div class="prompt-text">Which rules in CODING_STANDARDS.md, or problems you just found, could a tool catch every time? Pick the most useful one and turn it into a ruff rule, a test or a hook. Show that it fails on a bad example, then delete that rule from CODING_STANDARDS.md.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomline r d7">
+    <div class="dot-red"></div>
+    <div class="label">Every review makes the next one smaller</div>
+  </div>
+</section>
+
+
+<section id="s13" class="slide dark" aria-label="Questions">
   <div class="topline">
     <div class="label r d1">Open floor</div>
   </div>
@@ -1687,31 +1727,15 @@ az login   <span class="c"># Entra ID; or set ANTHROPIC_FOUNDRY_API_KEY</span></
   <div class="questions-center">
     <div class="q-big r d2">Q&amp;A</div>
     <div class="q-sub r d3">
-      Decide, control, verify. What would you try first in your own repo?
+      Which of the six would you try first in your own repo?
     </div>
     <div class="q-links r d4">
-      <div class="q-link">
-        <div class="q-link-dot"></div>
-        <span>Setup guide: <a href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">github.com/drejom/claude-workshop → docs/hirn-foundry-setup.md</a></span>
-      </div>
-      <div class="q-link">
-        <div class="q-link-dot"></div>
-        <span>Claude Code docs: <a href="https://code.claude.com/docs">code.claude.com/docs</a></span>
-      </div>
-      <div class="q-link">
-        <div class="q-link-dot"></div>
-        <span>grill-me and friends: <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></span>
-      </div>
-      <div class="q-link">
-        <div class="q-link-dot"></div>
-        <span>Worktrunk: <a href="https://worktrunk.dev">worktrunk.dev</a></span>
-      </div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Slides and exercise: <a href="https://github.com/drejom/claude-workshop">github.com/drejom/claude-workshop</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Foundry setup: <a href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">docs/hirn-foundry-setup.md</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Claude Code docs: <a href="https://code.claude.com/docs">code.claude.com/docs</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Grill-me and friends: <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Worktrunk: <a href="https://worktrunk.dev">worktrunk.dev</a></span></div>
     </div>
-  </div>
-
-  <div class="bottomline r d5" style="border-color: rgba(242,240,236,0.15);">
-    <div class="dot-red"></div>
-    <div class="label">Denis O'Meally &nbsp;·&nbsp; HIRN / IIDP &nbsp;·&nbsp; December 2026</div>
   </div>
 </section>
 

@@ -6,14 +6,17 @@ Slides for the talk this accompanies: [slides/hirn.html](https://drejom.github.i
 
 ## 1. Get access
 
-Ask **Julie**. She has set up a Microsoft Foundry resource for the team in the HIRN Azure subscription, and she can give you either of these:
+Access is set up through your group's Azure admin. The team has a Microsoft Foundry resource in the HIRN Azure subscription, and there are two ways to use it:
 
-| Option | What Julie does | What you do |
+| Option | What the admin does | What you do |
 |---|---|---|
 | **Entra ID** (preferred) | Assigns you the `Foundry User` or `Cognitive Services User` role on the resource | Sign in with `az login`; there is no key to store |
 | **API key** | Sends you a key for the resource | Set it as `ANTHROPIC_FOUNDRY_API_KEY` |
 
-Also ask her for the **resource name**. You need it in step 3.
+Also ask for:
+
+- The **resource name**. You need it in step 3.
+- The **hosting option** for the Claude deployments. With "Hosted on Azure", prompts and outputs are processed on Azure. With "Hosted on Anthropic infrastructure", they may be processed outside it. Anthropic is the data processor in both cases. See [Microsoft's data privacy page](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/claude-models/data-privacy).
 
 Usage is billed to the HIRN subscription.
 
@@ -32,12 +35,12 @@ If you are using Entra ID, also install the [Azure CLI](https://learn.microsoft.
 
 ## 3. Point Claude Code at the Foundry resource
 
-Claude Code needs five settings: one to turn Foundry on, one for the resource, and one per model. Each model setting is the **deployment name** in the resource. Check with Julie that the names below match what she deployed.
+Claude Code needs five settings: one to turn Foundry on, one for the resource, and one per model. Each model setting is the **deployment name** in the resource. Check with the admin that the names below match the deployments.
 
 | Setting | Value | What Claude Code uses it for |
 |---|---|---|
 | `CLAUDE_CODE_USE_FOUNDRY` | `1` | Turns on the Foundry provider |
-| `ANTHROPIC_FOUNDRY_RESOURCE` | `[TODO: resource name from Julie]` | The resource name alone, not a URL |
+| `ANTHROPIC_FOUNDRY_RESOURCE` | `[TODO: resource name from your Azure admin]` | The resource name alone, not a URL |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL` | `claude-opus-5-5` | Hard problems and planning |
 | `ANTHROPIC_DEFAULT_SONNET_MODEL` | `claude-sonnet-5-5` | Everyday work |
 | `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `claude-haiku-5-5` | Small background tasks |
@@ -48,7 +51,7 @@ Claude Code needs five settings: one to turn Foundry on, one for the resource, a
 {
   "env": {
     "CLAUDE_CODE_USE_FOUNDRY": "1",
-    "ANTHROPIC_FOUNDRY_RESOURCE": "[TODO: resource name from Julie]",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "[TODO: resource name from your Azure admin]",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
@@ -60,7 +63,7 @@ Claude Code needs five settings: one to turn Foundry on, one for the resource, a
 
 ```bash
 export CLAUDE_CODE_USE_FOUNDRY=1
-export ANTHROPIC_FOUNDRY_RESOURCE=[TODO: resource name from Julie]
+export ANTHROPIC_FOUNDRY_RESOURCE=[TODO: resource name from your Azure admin]
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-5-5'
 export ANTHROPIC_DEFAULT_SONNET_MODEL='claude-sonnet-5-5'
 export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-5-5'
@@ -79,7 +82,7 @@ Leave `ANTHROPIC_FOUNDRY_API_KEY` unset. Claude Code picks up your `az login` se
 **API key:**
 
 ```bash
-export ANTHROPIC_FOUNDRY_API_KEY=<the key Julie sent you>
+export ANTHROPIC_FOUNDRY_API_KEY=<the key you were given>
 ```
 
 Keep the key out of any repository, including a project's `.claude/settings.json`.
@@ -112,7 +115,7 @@ Inside Claude Code:
 |---|---|
 | `Failed to get token from azureADTokenProvider` | Run `az login`, or set `ANTHROPIC_FOUNDRY_API_KEY` |
 | Repeated connection errors on the first prompt | `ANTHROPIC_FOUNDRY_RESOURCE` must be the real resource name alone, not a URL or the placeholder |
-| `Switched to ... because ... is not available` | A model setting doesn't match a deployment name in the resource; check the names with Julie |
+| `Switched to ... because ... is not available` | A model setting doesn't match a deployment name in the resource; check the names with your Azure admin |
 | `/status` shows a provider other than Microsoft Foundry | `CLAUDE_CODE_USE_FOUNDRY=1` isn't set in the shell or settings file Claude Code is reading |
 | `/logout` is unavailable | Expected on Foundry; sign-in is handled by Azure |
 
