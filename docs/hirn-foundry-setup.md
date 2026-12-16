@@ -22,14 +22,19 @@ Usage is billed to the HIRN subscription.
 
 ## 2. Install Claude Code
 
-With Node.js 18 or later:
+macOS, Linux or WSL:
 
 ```bash
-npm install -g @anthropic-ai/claude-code
-claude --version
+curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Other install methods, including Windows, are in the [Claude Code setup docs](https://code.claude.com/docs/en/setup).
+Windows PowerShell:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Open a new terminal and check it with `claude --version`. For Homebrew, WinGet and npm, see the [Claude Code setup docs](https://code.claude.com/docs/en/setup).
 
 If you are using Entra ID, also install the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli).
 
@@ -84,7 +89,13 @@ Leave `ANTHROPIC_FOUNDRY_API_KEY` unset. Claude Code picks up your `az login` se
 **API key:**
 
 ```bash
-export ANTHROPIC_FOUNDRY_API_KEY=<the key you were given>
+export ANTHROPIC_FOUNDRY_API_KEY='your-key'
+```
+
+In Windows PowerShell:
+
+```powershell
+$env:ANTHROPIC_FOUNDRY_API_KEY = 'your-key'
 ```
 
 Keep the key out of any repository, including a project's `.claude/settings.json`.
@@ -116,7 +127,8 @@ Inside Claude Code:
 | What you see | What to check |
 |---|---|
 | `Failed to get token from azureADTokenProvider` | Run `az login`, or set `ANTHROPIC_FOUNDRY_API_KEY` |
-| Repeated connection errors on the first prompt | `ANTHROPIC_FOUNDRY_RESOURCE` must be the real resource name alone, not a URL or the placeholder |
+| Repeated connection errors on the first prompt | `ANTHROPIC_FOUNDRY_RESOURCE` is misspelled or still the placeholder |
+| A message that the resource must be a resource name | `ANTHROPIC_FOUNDRY_RESOURCE` is set to a URL; use the name alone |
 | `Switched to ... because ... is not available` | A model setting doesn't match a deployment name in the resource; check the names with the group's Azure admin |
 | `/status` shows a provider other than Microsoft Foundry | `CLAUDE_CODE_USE_FOUNDRY=1` isn't set in the shell or settings file Claude Code is reading |
 | `/logout` is unavailable | Expected on Foundry; sign-in is handled by Azure |

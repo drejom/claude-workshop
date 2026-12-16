@@ -1309,23 +1309,27 @@ body {
     </div>
 
     <div class="demo-side r d4">
-      <div class="prompt-block big" data-prompt="cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
-git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m &quot;Starter&quot;
-uv run load.py &amp;&amp; uv run pytest -q
-claude plugin install mattpocock-skills@claude-plugins-official">
-        <div class="prompt-label">Set up, from the claude-workshop repo &middot; click to copy</div>
-        <div class="prompt-text">cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
-git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m "Starter"
-uv run load.py &amp;&amp; uv run pytest -q
-claude plugin install mattpocock-skills@claude-plugins-official</div>
+      <div class="prompt-block big" data-prompt="git clone https://github.com/drejom/claude-workshop
+cd claude-workshop">
+        <div class="prompt-label">1. Get the repo &middot; click to copy</div>
+        <div class="prompt-text">git clone https://github.com/drejom/claude-workshop
+cd claude-workshop</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
       </div>
-      <div class="prompt-block big" data-prompt="claude">
-        <div class="prompt-label">Then start Claude Code in ~/donor-api</div>
-        <div class="prompt-text">claude</div>
+      <div class="prompt-block big" data-prompt="cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
+git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m &quot;Starter&quot;
+uv run load.py &amp;&amp; uv run pytest -q
+uv tool install worktrunk@latest
+claude plugin install mattpocock-skills@claude-plugins-official">
+        <div class="prompt-label">2. Set up, then run claude</div>
+        <div class="prompt-text">cp -r exercises/donor-api ~/donor-api &amp;&amp; cd ~/donor-api
+git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m "Starter"
+uv run load.py &amp;&amp; uv run pytest -q
+uv tool install worktrunk@latest
+claude plugin install mattpocock-skills@claude-plugins-official</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1336,7 +1340,7 @@ claude plugin install mattpocock-skills@claude-plugins-official</div>
 
   <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">Needs git, uv and Claude Code &nbsp;·&nbsp; github.com/drejom/claude-workshop</div>
+    <div class="label">Needs git, uv and Claude Code &nbsp;·&nbsp; On Windows, use Git Bash or WSL</div>
   </div>
 </section>
 
@@ -1543,16 +1547,16 @@ claude plugin install mattpocock-skills@claude-plugins-official</div>
       </li>
     </ul>
     <div class="demo-side r d6">
-      <div class="prompt-block big" data-prompt="Add a PostToolUse hook for Edit and Write that runs ruff and the tests. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.">
+      <div class="prompt-block big" data-prompt="Add a PostToolUse hook for Edit and Write that runs ruff and the tests from the root of the current git worktree. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.">
         <div class="prompt-label">Same session</div>
-        <div class="prompt-text">Add a PostToolUse hook for Edit and Write that runs ruff and the tests. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.</div>
+        <div class="prompt-text">Add a PostToolUse hook for Edit and Write that runs ruff and the tests from the root of the current git worktree. If either one fails, exit 2 and send the output to stderr so you see it. Then break something on purpose to prove the hook fires, and undo it.</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
       </div>
       <div class="code-block"><span class="c"># .claude/hooks/check.sh, run after every edit</span>
-cd "$CLAUDE_PROJECT_DIR" || exit 2
+cd "$(git rev-parse --show-toplevel)" || exit 2
 out=$(uv run ruff check . 2>&amp;1 \
   &amp;&amp; uv run pytest -q 2>&amp;1) &amp;&amp; exit 0
 echo "$out" >&amp;2
@@ -1594,7 +1598,7 @@ echo "$out" >&amp;2
       <li class="r d5" data-n="→">
         <div>
           <div class="pt-main">Worktrunk</div>
-          <div class="pt-sub">Each agent gets its own branch and folder, so several can run at once.</div>
+          <div class="pt-sub">Each agent gets its own branch and folder. Merging removes both, so nothing is left lying around.</div>
         </div>
       </li>
     </ul>
@@ -1607,9 +1611,17 @@ echo "$out" >&amp;2
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
       </div>
-      <div class="prompt-block big" data-prompt="wt switch -c age-filter -x claude -- &#x27;Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.&#x27;">
-        <div class="prompt-label">Then build in a new worktree</div>
-        <div class="prompt-text">wt switch -c age-filter -x claude -- 'Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.'</div>
+      <div class="prompt-block big" data-prompt="Use Worktrunk (the wt command) to create a worktree on a new branch called age-filter, then move into it and work only there. Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.">
+        <div class="prompt-label">In Claude: type /clear, then tell it to use Worktrunk</div>
+        <div class="prompt-text">Use Worktrunk (the wt command) to create a worktree on a new branch called age-filter, then move into it and work only there. Build docs/specs/age-filter.md. Write the tests first. If the spec does not cover something, stop and ask me.</div>
+        <button class="copy-btn" aria-label="Copy">
+          <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="prompt-block big" data-prompt="wt merge main">
+        <div class="prompt-label">After the review, in the worktree: merge and clean up</div>
+        <div class="prompt-text">wt merge main</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1620,7 +1632,7 @@ echo "$out" >&amp;2
 
   <div class="bottomline r d7">
     <div class="dot-red"></div>
-    <div class="label">worktrunk.dev &nbsp;·&nbsp; Without it: git worktree add, then claude</div>
+    <div class="label">Several agents can run at once, each in its own worktree</div>
   </div>
 </section>
 
@@ -1652,14 +1664,14 @@ echo "$out" >&amp;2
       <li class="r d5" data-n="→">
         <div>
           <div class="pt-main">A person still decides</div>
-          <div class="pt-sub">Read the diff yourself before it merges.</div>
+          <div class="pt-sub">Read the diff yourself before it merges: <code>/diff</code>, VS Code or <code>git diff</code>.</div>
         </div>
       </li>
     </ul>
     <div class="demo-side r d6">
-      <div class="prompt-block big" data-prompt="Start a fresh subagent to review this branch. Tell it only this: follow CODE_REVIEW.md, and the spec is docs/specs/age-filter.md. Show me its full report, and do not fix anything until I say so.">
+      <div class="prompt-block big" data-prompt="Start a fresh subagent to review this branch. Tell it only this: follow CODE_REVIEW.md, and the spec is docs/specs/age-filter.md. Do not use a review skill. Show me its full report, and do not fix anything until I say so.">
         <div class="prompt-label">Same session, when the build is done</div>
-        <div class="prompt-text">Start a fresh subagent to review this branch. Tell it only this: follow CODE_REVIEW.md, and the spec is docs/specs/age-filter.md. Show me its full report, and do not fix anything until I say so.</div>
+        <div class="prompt-text">Start a fresh subagent to review this branch. Tell it only this: follow CODE_REVIEW.md, and the spec is docs/specs/age-filter.md. Do not use a review skill. Show me its full report, and do not fix anything until I say so.</div>
         <button class="copy-btn" aria-label="Copy">
           <svg class="icon-clipboard" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1744,7 +1756,7 @@ echo "$out" >&amp;2
       Which of the six should we try first in our own repos?
     </div>
     <div class="q-links r d4">
-      <div class="q-link"><div class="q-link-dot"></div><span>Slides and exercise: <a href="https://github.com/drejom/claude-workshop">github.com/drejom/claude-workshop</a></span></div>
+      <div class="q-link"><div class="q-link-dot"></div><span>Every step and prompt: <a href="https://github.com/drejom/claude-workshop/blob/main/WORKSHOP_RUNBOOK.md">WORKSHOP_RUNBOOK.md</a> in github.com/drejom/claude-workshop</span></div>
       <div class="q-link"><div class="q-link-dot"></div><span>Foundry setup: <a href="https://github.com/drejom/claude-workshop/blob/main/docs/hirn-foundry-setup.md">docs/hirn-foundry-setup.md</a></span></div>
       <div class="q-link"><div class="q-link-dot"></div><span>Claude Code docs: <a href="https://code.claude.com/docs">code.claude.com/docs</a></span></div>
       <div class="q-link"><div class="q-link-dot"></div><span>Grill-me and friends: <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></span></div>
