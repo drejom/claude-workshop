@@ -119,7 +119,7 @@ Inside Claude Code:
 
 - Start each task from a clean `git status`, and commit small steps.
 - Give the agent read-only database credentials.
-- Agree as a team which data can go to the model. Schemas and synthetic fixtures are a safe default.
+- Use the group's Foundry for work, not a personal account. Our business agreement covers the data we send through it.
 - A person reviews every diff before it merges.
 
 ## If it doesn't work
